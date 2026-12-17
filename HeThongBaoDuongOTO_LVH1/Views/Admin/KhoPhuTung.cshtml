@@ -1,0 +1,203 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare Pro - Quản Lý Kho Phụ Tùng & Vật Tư</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Light / Night Theme Switch Styles -->
+    <link rel="stylesheet" href="/assets/theme-toggle.css">
+    <style> body { font-family: 'Plus Jakarta Sans', sans-serif; } </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR MENU TRÁI -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between flex-shrink-0">
+        <div>
+            <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white text-lg leading-tight">AutoCare Pro</h1>
+                    <p class="text-xs text-slate-400">Quản lý gara ô tô</p>
+                </div>
+            </div>
+
+            <!-- Menu Links (7 Mục Quản Trị Hệ Thống) -->
+            <nav class="p-3 space-y-1 text-slate-300">
+                <a href="/Admin/TongQuan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-shapes w-5 text-slate-400"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="/Admin/TiepNhan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-car-side w-5 text-slate-400"></i>
+                    <span>Tiếp nhận xe</span>
+                </a>
+                <a href="/Admin/LenhSuaChua" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-clipboard-list w-5 text-slate-400"></i>
+                    <span>Lệnh sửa chữa</span>
+                </a>
+                <a href="/Admin/LichHen" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-calendar-days w-5 text-slate-400"></i>
+                    <span>Lịch hẹn</span>
+                </a>
+                <a href="/Admin/KhachHang" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-users w-5 text-slate-400"></i>
+                    <span>Khách hàng</span>
+                </a>
+                <a href="/Admin/KhoPhuTung" class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl bg-blue-600/10 text-blue-400 border-l-4 border-blue-500">
+                    <i class="fa-solid fa-box-archive w-5 text-blue-400"></i>
+                    <span>Kho phụ tùng</span>
+                </a>
+                <a href="/Admin/BaoCao" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-chart-line w-5 text-slate-400"></i>
+                    <span>Báo cáo</span>
+                </a>
+                <a href="/Admin/TrungTamXml" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-code w-5 text-slate-400"></i>
+                    <span>Trung tâm XML</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <a href="/" class="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-blue-400 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Xem giao diện Khách hàng</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between flex-shrink-0">
+            <h2 class="text-xl font-bold text-slate-900">Quản Lý Kho Phụ Tùng & Vật Tư</h2>
+            <div class="flex items-center gap-3">
+                <!-- Theme Light / Night Switch -->
+                <div class="theme-switch-wrapper">
+                    <button type="button" class="theme-switch-btn" aria-label="Chuyển đổi giao diện Sáng / Tối" role="switch">
+                        <div class="theme-switch__decor">
+                            <div class="theme-switch__cloud">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="theme-switch__stars">
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                            </div>
+                        </div>
+                        <div class="theme-switch__thumb">
+                            <i class="fa-solid fa-sun theme-switch__icon theme-switch__icon--sun"></i>
+                            <i class="fa-solid fa-moon theme-switch__icon theme-switch__icon--moon"></i>
+                        </div>
+                    </button>
+                    <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
+                </div>
+
+                <a href="/Admin/TrungTamXml" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> Nhập XML (XSD)
+                </a>
+                <a href="/api/xml/phutung/export-xml" target="_blank" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-export text-blue-600"></i> Xuất XML Kho
+                </a>
+                <button onclick="moModalNhapPhuTung()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Nhập phụ tùng mới
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- THANH TÌM KIẾM & BỘ LỌC DANH MỤC -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="relative w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="timKiemPhuTungInput" oninput="locPhuTung()" type="text" placeholder="Tìm tên phụ tùng, mã SKU, phân loại..." class="w-full pl-10 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600 transition">
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="locDanhMuc('all')" id="cat_all" class="px-3.5 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-500/20">Tất cả</button>
+                    <button onclick="locDanhMuc('Dầu nhớt')" id="cat_daunhot" class="px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl text-xs font-bold transition">Dầu nhớt</button>
+                    <button onclick="locDanhMuc('Lọc')" id="cat_loc" class="px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl text-xs font-bold transition">Lọc ô tô</button>
+                    <button onclick="locDanhMuc('phanh')" id="cat_phanh" class="px-3.5 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl text-xs font-bold transition">Hệ thống phanh</button>
+                    <button onclick="locDanhMuc('canhbao')" id="cat_canhbao" class="px-3.5 py-2 bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 rounded-xl text-xs font-bold transition">⚠️ Sắp hết hàng</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="tongSoPhuTungText" class="text-xs font-bold text-slate-600">Đang tải dữ liệu kho...</span>
+                </div>
+            </div>
+
+            <!-- GIAO DIỆN LƯỚI 4 CỘT (4-COLUMN GRID LAYOUT) CHUẨN MOCKUP HÌNH 2 -->
+            <div id="danhSachPhuTungGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Các thẻ card phụ tùng sẽ được render tự động bằng Javascript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL NHẬP PHỤ TÙNG MỚI -->
+    <div id="modalNhapPhuTung" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-box-archive text-blue-600 mr-2"></i>Nhập Phụ Tùng Mới</h3>
+                <button onclick="dongModalNhapPhuTung()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); luuPhuTungMoi();" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tên phụ tùng / vật tư *</label>
+                    <input id="pt_Ten" required type="text" placeholder="VD: Má phanh Brembo Ceramic" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mã SKU</label>
+                        <input id="pt_SKU" type="text" placeholder="VD: PAD-BREMBO-01" class="w-full px-3 py-2 text-xs uppercase border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Danh mục</label>
+                        <select id="pt_DanhMuc" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50">
+                            <option value="Hệ thống phanh">Hệ thống phanh</option>
+                            <option value="Dầu nhớt">Dầu nhớt</option>
+                            <option value="Lọc ô tô">Lọc ô tô</option>
+                            <option value="Body Parts & Mâm xe">Body Parts & Mâm xe</option>
+                            <option value="Đèn & Chiếu sáng">Đèn & Chiếu sáng</option>
+                            <option value="Động cơ & Hộp số">Động cơ & Hộp số</option>
+                            <option value="Nội thất & Âm thanh">Nội thất & Âm thanh</option>
+                            <option value="Điện & Ắc quy">Điện & Ắc quy</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Số lượng tồn kho *</label>
+                        <input id="pt_TonKho" required type="number" value="10" min="0" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Đơn vị tính</label>
+                        <input id="pt_DonVi" type="text" placeholder="VD: Bộ / Cái / Bình" value="Cái" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Đơn giá nhập (đ) *</label>
+                    <input id="pt_GiaNhap" required type="number" placeholder="450000" class="w-full px-3 py-2 text-xs font-bold text-blue-600 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="dongModalNhapPhuTung()" class="w-1/2 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Hủy</button>
+                    <button type="submit" class="w-1/2 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-500/30 transition">Lưu vào Kho SQL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Quản Lý Kho Phụ Tùng Dạng Lưới 4 Cột -->
+        <script src="/assets/theme-toggle.js"></script>
+</body>
+</html>
