@@ -430,6 +430,378 @@
     </div>
 
     <!-- JAVASCRIPT XỬ LÝ TOÀN BỘ LOGIC XML -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        const API_BASE = '/api';
+
+        // Khởi tạo trang
+        document.addEventListener('DOMContentLoaded', () => {
+            kiemTraKetNoiBackend();
+            loadDanhSachLenhSuaChua();
+            loadDanhSachXe();
+        });
+
+        // Chuyển đổi Tab
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-blue-600', 'font-bold');
+                btn.classList.add('text-slate-500', 'border-transparent', 'font-semibold');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btnTab-' + tabId.replace('tab-', ''));
+            if (activeBtn) {
+                activeBtn.classList.add('text-blue-600', 'border-blue-600', 'font-bold');
+                activeBtn.classList.remove('text-slate-500', 'border-transparent', 'font-semibold');
+            }
+        }
+
+        // Toast thông báo
+        function showToast(msg, isSuccess = true) {
+            const toast = document.getElementById('toastNotification');
+            const icon = document.getElementById('toastIcon');
+            const message = document.getElementById('toastMessage');
+
+            message.textContent = msg;
+            if (isSuccess) {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            } else {
+                icon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Kiểm tra Backend
+        async function kiemTraKetNoiBackend() {
+            try {
+                const res = await fetch(`${API_BASE}/xml/thong-ke`);
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('backendStatusBadge').innerHTML = `
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Module XML Sẵn Sàng (${data.module1_HoaDon.soLuongHoaDonCoTheXuat} lệnh, ${data.module2_KhoPhuTung.soPhuTungHienTai} phụ tùng)
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('backendStatusBadge').innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    Chưa kết nối Backend (Port 5000)
+                `;
+            }
+        }
+
+        // Nạp danh sách Lệnh sửa chữa vào Dropdown
+        async function loadDanhSachLenhSuaChua() {
+            const select = document.getElementById('selectLenhHoaDon');
+            try {
+                const res = await fetch(`${API_BASE}/lenhsuachua`);
+                if (res.ok) {
+                    const list = await res.json();
+                    if (list.length === 0) {
+                        select.innerHTML = '<option value="">Không có lệnh sửa chữa nào</option>';
+                        return;
+                    }
+                    select.innerHTML = list.map(l => `
+                        <option value="${l.maLenh}">${l.maLenh} - ${l.bienSoXe} (${l.hoTenChuXe || 'Khách'}) - ${new Intl.NumberFormat('vi-VN').format(l.tongTien)} VNĐ</option>
+                    `).join('');
+
+                    // Tự động nạp preview XML cho lệnh đầu tiên
+                    select.addEventListener('change', capNhatPreviewXmlHoaDon);
+                    capNhatPreviewXmlHoaDon();
+                }
+            } catch (err) {
+                select.innerHTML = '<option value="">Lỗi tải danh sách lệnh sửa chữa</option>';
+            }
+        }
+
+        // Nạp preview XML Hóa đơn
+        async function capNhatPreviewXmlHoaDon() {
+            const maLenh = document.getElementById('selectLenhHoaDon').value;
+            const previewBox = document.getElementById('previewXmlHoaDon');
+            if (!maLenh) return;
+
+            previewBox.textContent = "Đang tạo tài liệu XML từ CSDL...";
+            try {
+                const res = await fetch(`${API_BASE}/xml/hoadon/${maLenh}/export-xml`);
+                if (res.ok) {
+                    const xmlText = await res.text();
+                    previewBox.textContent = xmlText;
+                } else {
+                    previewBox.textContent = "Không tìm thấy dữ liệu XML cho lệnh " + maLenh;
+                }
+            } catch (err) {
+                previewBox.textContent = "Lỗi kết nối khi tải XML: " + err.message;
+            }
+        }
+
+        // Xuất XML Hóa đơn
+        function xuatXmlHoaDon() {
+            const maLenh = document.getElementById('selectLenhHoaDon').value;
+            if (!maLenh) {
+                showToast('Vui lòng chọn một lệnh sửa chữa', false);
+                return;
+            }
+            window.open(`${API_BASE}/xml/hoadon/${maLenh}/export-xml`, '_blank');
+            showToast(`Đang tải file HoaDon_${maLenh}.xml`);
+        }
+
+        // In Hóa đơn XSLT
+        function inHoaDonXslt() {
+            const maLenh = document.getElementById('selectLenhHoaDon').value;
+            if (!maLenh) {
+                showToast('Vui lòng chọn một lệnh sửa chữa', false);
+                return;
+            }
+            window.open(`${API_BASE}/xml/hoadon/${maLenh}/in-hoadon-html`, '_blank');
+        }
+
+        // ==================== MODULE 2: PHỤ TÙNG & XSD ====================
+        function xuLyChonFileXml(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('fileNameDisplay').innerHTML = `Đã chọn: <strong class="text-emerald-700">${file.name}</strong> (${(file.size/1024).toFixed(1)} KB)`;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('txtRawXml').value = e.target.result;
+                };
+                reader.readAsText(file, 'UTF-8');
+            }
+        }
+
+        function dienMauXmlTest() {
+            const sampleXml = `<?xml version="1.0" encoding="utf-8"?>
+<DanhSachPhuTung xmlns="http://autocarepro.vn/xml/phutung"
+                 NgayTao="2026-10-06T16:00:00"
+                 NguoiLap="Nguyễn Văn Quản Lý"
+                 Gara="AutoCare Pro - Garage Ô Tô">
+  <PhuTung>
+    <MaSKU>PT-NHOT-CASTROL-5W30</MaSKU>
+    <TenPhuTung>Dầu nhớt Castrol Magnatec Stop-Start 5W-30 (Can 4L)</TenPhuTung>
+    <DanhMuc>Dầu nhớt &amp; Phụ gia</DanhMuc>
+    <NhaSanXuat>Castrol</NhaSanXuat>
+    <TonKho>45</TonKho>
+    <TonKhoToiThieu>10</TonKhoToiThieu>
+    <DonGiaNhap>520000</DonGiaNhap>
+    <DonGiaBan>690000</DonGiaBan>
+    <DonViTinh>Can</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+  <PhuTung>
+    <MaSKU>PT-LOC-DAU-HONDA-01</MaSKU>
+    <TenPhuTung>Lọc nhớt động cơ Honda Civic / CR-V chính hãng</TenPhuTung>
+    <DanhMuc>Lọc gió &amp; Lọc dầu</DanhMuc>
+    <NhaSanXuat>Honda OEM</NhaSanXuat>
+    <TonKho>30</TonKho>
+    <TonKhoToiThieu>8</TonKhoToiThieu>
+    <DonGiaNhap>120000</DonGiaNhap>
+    <DonGiaBan>180000</DonGiaBan>
+    <DonViTinh>Cái</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+  <PhuTung>
+    <MaSKU>PT-MA-PHANH-BREMBO-02</MaSKU>
+    <TenPhuTung>Bộ má phanh đĩa trước Brembo thể thao</TenPhuTung>
+    <DanhMuc>Hệ thống phanh</DanhMuc>
+    <NhaSanXuat>Brembo Italy</NhaSanXuat>
+    <TonKho>16</TonKho>
+    <TonKhoToiThieu>4</TonKhoToiThieu>
+    <DonGiaNhap>890000</DonGiaNhap>
+    <DonGiaBan>1250000</DonGiaBan>
+    <DonViTinh>Bộ</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+</DanhSachPhuTung>`;
+            document.getElementById('txtRawXml').value = sampleXml;
+            showToast('Đã dán mẫu XML chuẩn XSD');
+        }
+
+        function dienLoiXmlTest() {
+            // Mẫu cố tình vi phạm XSD: MaSKU chứa ký tự đặc biệt không hợp lệ, DonGiaNhap âm (-50000), TonKho âm (-10)
+            const invalidXml = `<?xml version="1.0" encoding="utf-8"?>
+<DanhSachPhuTung xmlns="http://autocarepro.vn/xml/phutung">
+  <PhuTung>
+    <MaSKU>SKU@@#$ SAI_QUY_CHUAN</MaSKU>
+    <TenPhuTung>Phụ tùng lỗi cố ý để test XSD Validation</TenPhuTung>
+    <DanhMuc>Thử nghiệm</DanhMuc>
+    <NhaSanXuat>Test</NhaSanXuat>
+    <TonKho>-10</TonKho>
+    <DonGiaNhap>-50000</DonGiaNhap>
+    <DonGiaBan>100000</DonGiaBan>
+    <DonViTinh>Cái</DonViTinh>
+  </PhuTung>
+</DanhSachPhuTung>`;
+            document.getElementById('txtRawXml').value = invalidXml;
+            showToast('Đã nạp mẫu XML cố tình vi phạm XSD để kiểm thử', false);
+        }
+
+        async function thucHienImportXml() {
+            const rawXml = document.getElementById('txtRawXml').value.trim();
+            const resBox = document.getElementById('ketQuaXsdBox');
+            const badge = document.getElementById('badgeXsdStatus');
+
+            if (!rawXml) {
+                showToast('Vui lòng chọn file XML hoặc dán nội dung XML', false);
+                return;
+            }
+
+            resBox.innerHTML = `
+                <div class="text-blue-600 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Đang nạp PhuTungSchema.xsd và kiểm tra cú pháp XML...
+                </div>
+            `;
+
+            try {
+                const res = await fetch(`${API_BASE}/xml/phutung/import-xml`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rawXml)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.thanhCong) {
+                    badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md';
+                    badge.textContent = '✔ XSD HỢP LỆ';
+
+                    resBox.innerHTML = `
+                        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 space-y-1">
+                            <div class="font-bold flex items-center gap-1.5 text-sm">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i> ${data.thongDiep}
+                            </div>
+                            <div class="text-xs text-emerald-700">
+                                • Tổng số phụ tùng hợp lệ: <strong>${data.tongSoPhuTung}</strong><br>
+                                • Thêm mới vào SQL: <strong>${data.themMoii}</strong> | Cập nhật tồn kho/giá: <strong>${data.capNhat}</strong>
+                            </div>
+                        </div>
+                    `;
+                    showToast('Đã nhập phụ tùng thành công vào SQL Server!');
+                } else {
+                    badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md';
+                    badge.textContent = '✖ XSD VI PHẠM';
+
+                    let errorHtml = '';
+                    if (data.chiTietLoi && Array.isArray(data.chiTietLoi)) {
+                        errorHtml = data.chiTietLoi.map(err => `
+                            <li class="font-mono text-[11px] text-rose-700 bg-rose-50 p-2 rounded border border-rose-100">
+                                ⚠ ${err}
+                            </li>
+                        `).join('');
+                    }
+
+                    resBox.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="font-bold text-rose-700 text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i> ${data.thongDiep || 'Lỗi xác thực XML Schema'}
+                            </div>
+                            <ul class="space-y-1.5 max-h-48 overflow-y-auto">
+                                ${errorHtml || '<li class="text-xs text-slate-500">Cú pháp XML không hợp lệ.</li>'}
+                            </ul>
+                        </div>
+                    `;
+                    showToast('Xác thực XSD thất bại!', false);
+                }
+            } catch (err) {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md';
+                badge.textContent = 'LỖI HỆ THỐNG';
+                resBox.innerHTML = `<div class="text-rose-600 text-xs font-semibold">Lỗi kết nối tới API: ${err.message}</div>`;
+            }
+        }
+
+        // ==================== MODULE 3: SỔ BẢO DƯỠNG & XPATH ====================
+        async function loadDanhSachXe() {
+            const select = document.getElementById('selectXeSoBaoDuong');
+            try {
+                const res = await fetch(`${API_BASE}/xe`);
+                if (res.ok) {
+                    const list = await res.json();
+                    if (list.length === 0) {
+                        select.innerHTML = '<option value="">Không có xe nào</option>';
+                        return;
+                    }
+                    select.innerHTML = list.map(x => `
+                        <option value="${x.bienSoXe}">${x.bienSoXe} - ${x.hangXe} ${x.dongXe} (${x.hoTenChuXe || 'Chủ xe'})</option>
+                    `).join('');
+                }
+            } catch (err) {
+                select.innerHTML = '<option value="">Lỗi tải danh sách xe</option>';
+            }
+        }
+
+        function xuatXmlSoBaoDuong() {
+            const bienSo = document.getElementById('selectXeSoBaoDuong').value;
+            if (!bienSo) {
+                showToast('Vui lòng chọn một biển số xe', false);
+                return;
+            }
+            window.open(`${API_BASE}/xml/so-bao-duong/${encodeURIComponent(bienSo)}/export-xml`, '_blank');
+            showToast(`Đang tải XML Sổ bảo dưỡng xe ${bienSo}`);
+        }
+
+        function moSoBaoDuongXslt() {
+            const bienSo = document.getElementById('selectXeSoBaoDuong').value;
+            if (!bienSo) {
+                showToast('Vui lòng chọn một biển số xe', false);
+                return;
+            }
+            window.open(`${API_BASE}/xml/so-bao-duong/${encodeURIComponent(bienSo)}/in-so-bao-duong-html`, '_blank');
+        }
+
+        function setXPath(expr) {
+            document.getElementById('inputXPathQuery').value = expr;
+            thucThiXPath();
+        }
+
+        async function thucThiXPath() {
+            const bienSo = document.getElementById('selectXeSoBaoDuong').value;
+            const xpathExpr = document.getElementById('inputXPathQuery').value.trim();
+            const resultBox = document.getElementById('xpathResultBox');
+            const countBadge = document.getElementById('xpathCountBadge');
+
+            if (!bienSo) {
+                showToast('Vui lòng chọn xe cần truy vấn XPath', false);
+                return;
+            }
+            if (!xpathExpr) {
+                showToast('Vui lòng nhập biểu thức XPath', false);
+                return;
+            }
+
+            resultBox.textContent = `Đang thực thi biểu thức XPath "${xpathExpr}" trên XML của xe ${bienSo}...`;
+
+            try {
+                const res = await fetch(`${API_BASE}/xml/so-bao-duong/truy-van-xpath`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        BienSoXe: bienSo,
+                        BieuThucXPath: xpathExpr
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.thanhCong) {
+                    countBadge.textContent = `${data.soKetQua} nút XML khớp`;
+                    if (data.soKetQua === 0) {
+                        resultBox.textContent = `Không tìm thấy phần tử nào khớp với biểu thức XPath "${xpathExpr}".`;
+                    } else {
+                        resultBox.textContent = JSON.stringify(data.ketQua, null, 2);
+                    }
+                    showToast(`Tìm thấy ${data.soKetQua} kết quả khớp XPath`);
+                } else {
+                    countBadge.textContent = `0 kết quả`;
+                    resultBox.textContent = data.thongDiep || 'Lỗi thực thi XPath';
+                    showToast('Lỗi biểu thức XPath', false);
+                }
+            } catch (err) {
+                resultBox.textContent = `Lỗi: ${err.message}`;
+            }
+        }
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
+
 </html>
