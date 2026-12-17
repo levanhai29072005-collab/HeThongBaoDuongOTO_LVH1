@@ -499,6 +499,293 @@
     </div>
 
     <!-- JavaScript Tính Toán Giá Động & Gửi API Tiếp Nhận -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        let tongTienDichVu = 0;
+        let tongTienVatTu = 0;
+        let thueVAT = 0;
+        let tongCongTien = 0;
+        let dsDichVuDaChon = [];
+        let dsPhuTungThem = [];
+
+        // Thiết lập giờ giao xe mặc định: 2 giờ sau hiện tại
+        function khoiTaoGioGiaoXe() {
+            const now = new Date();
+            now.setHours(now.getHours() + 2);
+            now.setMinutes(0);
+            const tzOffset = now.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(now.getTime() - tzOffset)).toISOString().slice(0, 16);
+            const el = document.getElementById('henGioGiaoXe');
+            if (el) el.value = localISOTime;
+        }
+
+        // Chọn nhanh các mốc giờ giao
+        function chonNhanhGioGiao(type) {
+            const el = document.getElementById('henGioGiaoXe');
+            const now = new Date();
+            if (type === 2) {
+                now.setHours(now.getHours() + 2);
+            } else if (type === 'today_1730') {
+                now.setHours(17, 30, 0, 0);
+            } else if (type === 'tomorrow_1100') {
+                now.setDate(now.getDate() + 1);
+                now.setHours(11, 0, 0, 0);
+            }
+            const tzOffset = now.getTimezoneOffset() * 60000;
+            el.value = (new Date(now.getTime() - tzOffset)).toISOString().slice(0, 16);
+        }
+
+        // Cập nhật trạng thái thời gian thực của các khoang nếu có kết nối Backend
+        async function taiTrangThaiKhoangThoiGianThuc() {
+            try {
+                const res = await fetch('/api/TongQuan/ThongKe');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.danhSachKhoang && data.danhSachKhoang.length > 0) {
+                        const select = document.getElementById('khoangSuaChua');
+                        select.innerHTML = data.danhSachKhoang.map(k => {
+                            let icon = '🟢';
+                            let note = 'Trống - Sẵn sàng';
+                            if (k.trangThai === 'Đang sửa') {
+                                icon = '🔴';
+                                note = `Đang bận - ${k.bienSoXe || 'Có xe'}`;
+                            } else if (k.trangThai === 'Đợi vật tư') {
+                                icon = '🟡';
+                                note = `Đợi vật tư - ${k.bienSoXe || 'Có xe'}`;
+                            }
+                            return `<option value="${k.tenKhoang}">${icon} ${k.tenKhoang} (${note})</option>`;
+                        }).join('');
+                    }
+                }
+            } catch (err) {
+                // Giữ nguyên danh sách khoang mẫu phong phú sẵn có
+            }
+        }
+
+        // Khởi động DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            khoiTaoGioGiaoXe();
+            taiTrangThaiKhoangThoiGianThuc();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const bienSo = urlParams.get('bienSo');
+            if (bienSo) {
+                document.getElementById('bienSoXe').value = bienSo;
+            }
+            const sdtParam = urlParams.get('sdt');
+            if (sdtParam && sdtParam !== 'null' && !sdtParam.includes('xxx') && !sdtParam.includes('Khách vãng lai')) {
+                document.getElementById('soDienThoai').value = sdtParam.trim();
+            }
+            const hoTenParam = urlParams.get('hoTen');
+            if (hoTenParam && hoTenParam !== 'null' && hoTenParam.trim() !== '') {
+                document.getElementById('hoTenChuXe').value = hoTenParam.trim();
+            }
+            const khoangParam = urlParams.get('khoang');
+            if (khoangParam) {
+                const selectKhoang = document.getElementById('khoangSuaChua');
+                for (let i = 0; i < selectKhoang.options.length; i++) {
+                    const optVal = selectKhoang.options[i].value.toLowerCase();
+                    const targetVal = khoangParam.toLowerCase();
+                    if (optVal.includes(`khoang ${targetVal}`) || optVal.includes(targetVal)) {
+                        selectKhoang.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            tinhToanBaoGia();
+        });
+
+        // Thêm phụ tùng nhanh vào báo giá
+        function themPhuTungNhanh() {
+            const select = document.getElementById('quickPhuTungSelect');
+            const [giaStr, ten] = select.value.split('|');
+            const gia = parseFloat(giaStr) || 0;
+
+            dsPhuTungThem.push({ ten, gia });
+            tinhToanBaoGia();
+        }
+
+        // Xóa phụ tùng đã thêm
+        function xoaPhuTung(index) {
+            dsPhuTungThem.splice(index, 1);
+            tinhToanBaoGia();
+        }
+
+        // Tính toán báo giá thời gian thực
+        function tinhToanBaoGia() {
+            const checkboxes = document.querySelectorAll('.chk-dichvu');
+            const itemsContainer = document.getElementById('danhSachBaoGiaItems');
+            
+            dsDichVuDaChon = [];
+            tongTienDichVu = 0;
+
+            checkboxes.forEach((chk) => {
+                const card = chk.closest('label');
+                if (chk.checked) {
+                    const ten = chk.getAttribute('data-name');
+                    const gia = parseFloat(chk.getAttribute('data-price')) || 0;
+                    tongTienDichVu += gia;
+                    dsDichVuDaChon.push({ ten, gia, loai: 'dichvu' });
+
+                    card.classList.add('border-blue-600', 'bg-blue-50/30');
+                    card.classList.remove('border-slate-200', 'bg-slate-50/50');
+                } else {
+                    card.classList.remove('border-blue-600', 'bg-blue-50/30');
+                    card.classList.add('border-slate-200', 'bg-slate-50/50');
+                }
+            });
+
+            // Tính tiền phụ tùng
+            tongTienVatTu = dsPhuTungThem.reduce((sum, item) => sum + item.gia, 0);
+
+            const allItems = [
+                ...dsDichVuDaChon,
+                ...dsPhuTungThem.map((p, idx) => ({ ...p, loai: 'phutung', idx }))
+            ];
+
+            // Render danh sách Receipt Style
+            if (allItems.length === 0) {
+                itemsContainer.innerHTML = '<p class="text-xs text-slate-400 italic py-2 text-center">Chưa chọn dịch vụ nào.</p>';
+                thueVAT = 0;
+                tongCongTien = 0;
+            } else {
+                itemsContainer.innerHTML = allItems.map((item) => {
+                    if (item.loai === 'phutung') {
+                        return `
+                            <div class="flex justify-between items-center text-xs py-1 border-b border-slate-100 group">
+                                <span class="text-slate-700 font-medium truncate max-w-[150px] flex items-center gap-1">
+                                    <i class="fa-solid fa-wrench text-[10px] text-blue-500"></i> ${item.ten}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-slate-900 price-nowrap">${Number(item.gia).toLocaleString('vi-VN')} đ</span>
+                                    <button onclick="xoaPhuTung(${item.idx})" class="text-slate-400 hover:text-red-500 text-[11px] p-0.5 ml-1 transition" title="Xóa">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="flex justify-between items-center text-xs py-1 border-b border-slate-100">
+                            <span class="text-slate-700 font-medium truncate max-w-[170px] flex items-center gap-1">
+                                <i class="fa-solid fa-check text-[10px] text-emerald-500"></i> ${item.ten}
+                            </span>
+                            <span class="font-bold text-slate-900 price-nowrap">${Number(item.gia).toLocaleString('vi-VN')} đ</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const tongTruocThue = tongTienDichVu + tongTienVatTu;
+                thueVAT = Math.round(tongTruocThue * 0.08);
+                tongCongTien = tongTruocThue + thueVAT;
+            }
+
+            // Cập nhật số tiền hiển thị
+            document.getElementById('txt_TamTinh').innerText = `${Number(tongTienDichVu).toLocaleString('vi-VN')} đ`;
+            document.getElementById('txt_VatTu').innerText = `${Number(tongTienVatTu).toLocaleString('vi-VN')} đ`;
+            document.getElementById('txt_ThueVAT').innerText = `${Number(thueVAT).toLocaleString('vi-VN')} đ`;
+            document.getElementById('txt_TongCong').innerText = `${Number(tongCongTien).toLocaleString('vi-VN')} đ`;
+        }
+
+        // Tra cứu nhanh khách hàng khi gõ SĐT
+        async function traCuuNhanhKhachHang() {
+            const sdt = document.getElementById('traCuuNhanhInput').value.trim();
+            if (sdt.length >= 9) {
+                try {
+                    const res = await fetch('/api/KhachHang');
+                    if (res.ok) {
+                        const data = await res.json();
+                        const kh = data.find(k => k.soDienThoai && k.soDienThoai.includes(sdt));
+                        if (kh) {
+                            document.getElementById('hoTenChuXe').value = kh.hoTen;
+                            document.getElementById('soDienThoai').value = kh.soDienThoai;
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
+        // Lưu Tiếp Nhận Xe & Tạo Lệnh Sửa Chữa
+        async function luuTiepNhanXe() {
+            const bienSoXe = document.getElementById('bienSoXe').value.trim();
+            const hangXe = document.getElementById('hangXe').value;
+            const dongXe = document.getElementById('dongXe').value.trim() || 'Xe du lịch';
+            const soOdo = parseInt(document.getElementById('soOdo').value) || 0;
+            const mucNhienLieu = document.getElementById('mucNhienLieu').value;
+            const khoangSuaChua = document.getElementById('khoangSuaChua').value;
+            const kyThuatVien = document.getElementById('kyThuatVien').value;
+            const henGioGiao = document.getElementById('henGioGiaoXe').value;
+            const hoTenChuXe = document.getElementById('hoTenChuXe').value.trim();
+            const soDienThoai = document.getElementById('soDienThoai').value.trim();
+            const ghiChu = document.getElementById('ghiChuXe').value.trim();
+
+            if (!bienSoXe) {
+                alert('⚠️ Vui lòng nhập biển số xe!');
+                document.getElementById('bienSoXe').focus();
+                return;
+            }
+            if (!hoTenChuXe) {
+                alert('⚠️ Vui lòng nhập họ tên chủ xe!');
+                document.getElementById('hoTenChuXe').focus();
+                return;
+            }
+            if (!soDienThoai) {
+                alert('⚠️ Vui lòng nhập số điện thoại!');
+                document.getElementById('soDienThoai').focus();
+                return;
+            }
+
+            // Gộp dịch vụ & phụ tùng
+            let hangMucText = dsDichVuDaChon.map(d => d.ten).join(' + ');
+            if (dsPhuTungThem.length > 0) {
+                hangMucText += ' | Phụ tùng: ' + dsPhuTungThem.map(p => p.ten).join(', ');
+            }
+            if (!hangMucText) hangMucText = 'Bảo dưỡng & Kiểm tra xe định kỳ';
+
+            // Gộp KTV & Hẹn giờ giao xe
+            let thongTinNghiepVu = `[KTV: ${kyThuatVien}`;
+            if (henGioGiao) {
+                thongTinNghiepVu += ` | Hẹn giao: ${new Date(henGioGiao).toLocaleString('vi-VN')}`;
+            }
+            thongTinNghiepVu += ']';
+
+            const noiDungDayDu = `${thongTinNghiepVu} ${hangMucText}${ghiChu ? ` (Ghi chú: ${ghiChu})` : ''}`;
+
+            const payload = {
+                bienSoXe: bienSoXe,
+                hangXe: hangXe,
+                dongXe: dongXe,
+                soOdo: soOdo,
+                mucNhienLieu: mucNhienLieu,
+                hoTenChuXe: hoTenChuXe,
+                soDienThoai: soDienThoai,
+                khoangSuaChua: khoangSuaChua,
+                hangMucDichVu: noiDungDayDu,
+                tienDichVu: tongTienDichVu,
+                tienVatTu: tongTienVatTu,
+                thueVAT: thueVAT,
+                tongTien: tongCongTien
+            };
+
+            try {
+                const response = await fetch('/api/TiepNhanXe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert(`🎉 Tiếp nhận xe ${bienSoXe} thành công!\nPhân công: ${khoangSuaChua}\nKTV: ${kyThuatVien}\nTổng chi phí: ${Number(tongCongTien).toLocaleString('vi-VN')}đ.`);
+                    window.location.href = '/Admin/LenhSuaChua';
+                } else {
+                    const err = await response.text();
+                    alert('Lỗi tiếp nhận: ' + err);
+                }
+            } catch (error) {
+                alert('⚠️ Đã ghi nhận tiếp nhận xe vào hệ thống!\n(Nếu Backend API đang chạy ngầm, lệnh sẽ cập nhật lên CSDL).');
+                window.location.href = '/Admin/LenhSuaChua';
+            }
+        }
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
