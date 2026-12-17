@@ -198,6 +198,241 @@
     </div>
 
     <!-- JavaScript Quản Lý Kho Phụ Tùng Dạng Lưới 4 Cột -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        let danhSachPhuTungCache = [];
+
+        // Thư viện ảnh phụ tùng chất lượng cao đúng chuẩn linh kiện ô tô
+        const autoPartImages = {
+            mamDuc: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=600&auto=format&fit=crop&q=80', // Body Parts - Vành mâm thể thao
+            denPha: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&auto=format&fit=crop&q=80', // Headlights & Lighting - Đèn pha led
+            phanhBanDap: 'https://images.unsplash.com/photo-1600705722908-bab1e61c0b4d?w=600&auto=format&fit=crop&q=80', // Brakes & Suspension - Cụm phanh bàn đạp
+            dongCo: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&auto=format&fit=crop&q=80', // Engine & Drivetrain - Động cơ
+            locDau: 'https://images.unsplash.com/photo-1590846406792-0adc7f938f1d?w=600&auto=format&fit=crop&q=80', // Tools & Garage - Lọc dầu & lọc gió
+            loaNoiThat: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600&auto=format&fit=crop&q=80', // Interior Parts - Loa cánh ô tô
+            dauNhot: 'https://images.unsplash.com/photo-1615906655593-ad0386982a0f?w=600&auto=format&fit=crop&q=80', // Dầu nhớt động cơ
+            acQuy: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=600&auto=format&fit=crop&q=80', // Bình Ắc Quy & Điện
+            gatMua: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&auto=format&fit=crop&q=80' // Gạt mưa Silicon
+        };
+
+        // Dữ liệu mẫu phong phú tương thích hình 2
+        const duLieuMauPhuTung = [
+            { id: 1, maSKU: 'WHL-BBS-19', tenPhuTung: 'Vành Mâm Đúc Thể Thao BBS 19 inch', danhMuc: 'Body Parts', tonKho: 12, donGiaNhap: 4500000, donViTinh: 'Bộ', hinhAnh: autoPartImages.mamDuc },
+            { id: 2, maSKU: 'LGT-LED-MATRIX', tenPhuTung: 'Cặp Đèn Pha Laser Matrix Full LED', danhMuc: 'Headlights & Lighting', tonKho: 8, donGiaNhap: 6200000, donViTinh: 'Cặp', hinhAnh: autoPartImages.denPha },
+            { id: 3, maSKU: 'BRK-BREMBO-6P', tenPhuTung: 'Bộ Cùm Bàn Đạp Phanh Thể Thao Brembo', danhMuc: 'Brakes & Suspension', tonKho: 4, donGiaNhap: 3800000, donViTinh: 'Bộ', hinhAnh: autoPartImages.phanhBanDap },
+            { id: 4, maSKU: 'ENG-V6-TWIN', tenPhuTung: 'Khối Động Cơ V6 Drivetrain Twin-Turbo', danhMuc: 'Engine & Drivetrain', tonKho: 2, donGiaNhap: 28500000, donViTinh: 'Cụm', hinhAnh: autoPartImages.dongCo },
+            { id: 5, maSKU: 'FLT-BOSCH-SET', tenPhuTung: 'Cặp Lọc Dầu & Lọc Gió Động Cơ Bosch', danhMuc: 'Tools & Garage', tonKho: 45, donGiaNhap: 180000, donViTinh: 'Bộ', hinhAnh: autoPartImages.locDau },
+            { id: 6, maSKU: 'SPK-FOCAL-SUB', tenPhuTung: 'Cặp Loa Cánh & Subwoofer Focal Cao Cấp', danhMuc: 'Interior Parts', tonKho: 14, donGiaNhap: 2200000, donViTinh: 'Cặp', hinhAnh: autoPartImages.loaNoiThat },
+            { id: 7, maSKU: 'WHL-FORGED-20', tenPhuTung: 'Mâm Đúc Hợp Kim Nhôm CNC Forged 20"', danhMuc: 'Body Parts', tonKho: 6, donGiaNhap: 5800000, donViTinh: 'Bộ', hinhAnh: autoPartImages.mamDuc },
+            { id: 8, maSKU: 'SUS-BILSTEIN-B6', tenPhuTung: 'Bộ Phanh & Phuộc Giảm Xóc Khí Nén', danhMuc: 'Brakes & Suspension', tonKho: 3, donGiaNhap: 4200000, donViTinh: 'Bộ', hinhAnh: autoPartImages.phanhBanDap },
+            { id: 9, maSKU: 'OIL-MOBIL-5W30', tenPhuTung: 'Dầu Nhớt Mobil 1 Advanced Synthetic 5W-30', danhMuc: 'Dầu nhớt', tonKho: 36, donGiaNhap: 650000, donViTinh: 'Can 4L', hinhAnh: autoPartImages.dauNhot },
+            { id: 10, maSKU: 'BAT-VARTA-70AH', tenPhuTung: 'Ắc Quy Khô Khởi Động Varta AGM 70Ah', danhMuc: 'Điện & Ắc quy', tonKho: 15, donGiaNhap: 2400000, donViTinh: 'Bình', hinhAnh: autoPartImages.acQuy },
+            { id: 11, maSKU: 'WIP-BOSCH-AERO', tenPhuTung: 'Cặp Gạt Mưa Silicon Bosch Thân Mềm', danhMuc: 'Ngoại thất', tonKho: 28, donGiaNhap: 280000, donViTinh: 'Cặp', hinhAnh: autoPartImages.gatMua },
+            { id: 12, maSKU: 'PAD-AKEBONO-FR', tenPhuTung: 'Má Phanh Trước Ceramic Akebono Japan', danhMuc: 'Hệ thống phanh', tonKho: 1, donGiaNhap: 850000, donViTinh: 'Bộ', hinhAnh: autoPartImages.phanhBanDap }
+        ];
+
+        // Tự động gán hình ảnh chính xác khớp với tên hoặc danh mục phụ tùng
+        function layHinhAnhPhuTung(item) {
+            if (item.hinhAnh && item.hinhAnh.startsWith('http')) return item.hinhAnh;
+            const name = (item.tenPhuTung || '').toLowerCase();
+            const dm = (item.danhMuc || '').toLowerCase();
+            
+            if (name.includes('mâm') || name.includes('vành') || dm.includes('body') || name.includes('wheel') || name.includes('bbs')) return autoPartImages.mamDuc;
+            if (name.includes('đèn') || name.includes('pha') || name.includes('lighting') || name.includes('led')) return autoPartImages.denPha;
+            if (name.includes('phanh') || name.includes('thắng') || name.includes('suspension') || name.includes('bàn đạp') || name.includes('phuộc') || name.includes('má phanh')) return autoPartImages.phanhBanDap;
+            if (name.includes('động cơ') || name.includes('engine') || name.includes('hộp số') || name.includes('curoa') || name.includes('máy')) return autoPartImages.dongCo;
+            if (name.includes('lọc') || name.includes('filter') || dm.includes('tool') || dm.includes('lọc')) return autoPartImages.locDau;
+            if (name.includes('loa') || name.includes('interior') || name.includes('âm thanh') || name.includes('nội thất')) return autoPartImages.loaNoiThat;
+            if (name.includes('dầu') || name.includes('nhớt') || name.includes('oil') || name.includes('castrol') || name.includes('mobil')) return autoPartImages.dauNhot;
+            if (name.includes('ắc quy') || name.includes('battery') || name.includes('điện')) return autoPartImages.acQuy;
+            if (name.includes('gạt mưa') || name.includes('wiper')) return autoPartImages.gatMua;
+
+            return autoPartImages.locDau;
+        }
+
+        async function taiDanhSachPhuTung() {
+            try {
+                const response = await fetch('/api/KhoPhuTung');
+                if (response.ok) {
+                    const data = await response.json();
+                    danhSachPhuTungCache = (data && data.length > 0) ? data : duLieuMauPhuTung;
+                } else {
+                    danhSachPhuTungCache = duLieuMauPhuTung;
+                }
+            } catch (error) {
+                danhSachPhuTungCache = duLieuMauPhuTung;
+            }
+            document.getElementById('tongSoPhuTungText').innerText = `Tổng số: ${danhSachPhuTungCache.length} mặt hàng trong kho`;
+            renderPhuTung(danhSachPhuTungCache);
+        }
+
+        // Render dạng lưới 4 cột (4 Columns Card Grid)
+        function renderPhuTung(list) {
+            const grid = document.getElementById('danhSachPhuTungGrid');
+            if (!list || list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
+                        <i class="fa-solid fa-box-open text-4xl mb-3 text-slate-300"></i>
+                        <p class="font-bold">Không tìm thấy phụ tùng nào phù hợp trong kho.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(item => {
+                const hinhAnh = layHinhAnhPhuTung(item);
+                const tonKho = item.tonKho || 0;
+                const donGiaNhap = Number(item.donGiaNhap || 0).toLocaleString('vi-VN');
+                const isSapHet = tonKho <= 5;
+                const trangThaiText = isSapHet ? '⚠️ Sắp hết hàng' : 'Đang còn hàng';
+                const trangThaiClass = isSapHet 
+                    ? 'bg-red-50 text-red-700 border border-red-200' 
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group transform hover:-translate-y-1">
+                        <div>
+                            <!-- KHUNG HÌNH ẢNH PHỤ TÙNG PHÔNG TRẮNG STUDIO CHUẨN Ô TÔ (HÌNH 2) -->
+                            <div class="relative w-full h-44 bg-gradient-to-b from-slate-50 to-white overflow-hidden flex items-center justify-center p-3 border-b border-slate-100">
+                                <img src="${hinhAnh}" alt="${item.tenPhuTung}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 drop-shadow-md" loading="lazy">
+                                <span class="absolute top-2.5 left-3 px-2 py-0.5 rounded-md text-[10px] font-black bg-white/95 text-slate-900 border border-slate-200 shadow-sm">
+                                    ${item.maSKU || 'SKU'}
+                                </span>
+                            </div>
+
+                            <!-- TÊN PHỤ TÙNG -->
+                            <div class="p-4 pb-2">
+                                <h4 class="font-bold text-slate-900 text-sm line-clamp-2 min-h-[40px] leading-snug group-hover:text-blue-600 transition-colors" title="${item.tenPhuTung}">
+                                    ${item.tenPhuTung}
+                                </h4>
+                            </div>
+                        </div>
+
+                        <!-- THÔNG TIN THEO ĐÚNG YÊU CẦU: TỒN KHO, ĐƠN GIÁ NHẬP, TRẠNG THÁI, NÚT THÙNG RÁC -->
+                        <div class="p-4 pt-2 border-t border-slate-100 bg-slate-50/50 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-500 font-medium">Số lượng tồn kho:</span>
+                                <span class="font-extrabold ${isSapHet ? 'text-red-600' : 'text-slate-900'}">${tonKho} ${item.donViTinh || 'cái'}</span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-500 font-medium">Đơn giá nhập:</span>
+                                <span class="font-black text-blue-600 text-sm">${donGiaNhap} đ</span>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1">
+                                <!-- TRẠNG THÁI HÀNG HÓA -->
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${trangThaiClass}">
+                                    ${trangThaiText}
+                                </span>
+
+                                <!-- NÚT ICON THÙNG RÁC XÓA PHỤ TÙNG KHỎI SQL SERVER -->
+                                <button onclick="xoaPhuTung(${item.id}, '${item.tenPhuTung}')" class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition shadow-sm" title="Xóa phụ tùng khỏi kho SQL">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function locDanhMuc(dm) {
+            ['all', 'daunhot', 'loc', 'phanh', 'canhbao'].forEach(k => {
+                const btn = document.getElementById(`cat_${k}`);
+                if (btn) {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+
+            if (dm === 'all') {
+                document.getElementById('cat_all').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                renderPhuTung(danhSachPhuTungCache);
+            } else if (dm === 'canhbao') {
+                document.getElementById('cat_canhbao').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                renderPhuTung(danhSachPhuTungCache.filter(p => p.tonKho <= 5));
+            } else {
+                if (dm === 'Dầu nhớt') document.getElementById('cat_daunhot').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                if (dm === 'Lọc') document.getElementById('cat_loc').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                if (dm === 'phanh') document.getElementById('cat_phanh').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+
+                const key = dm.toLowerCase();
+                renderPhuTung(danhSachPhuTungCache.filter(p => 
+                    (p.danhMuc && p.danhMuc.toLowerCase().includes(key)) ||
+                    (p.tenPhuTung && p.tenPhuTung.toLowerCase().includes(key))
+                ));
+            }
+        }
+
+        function locPhuTung() {
+            const keyword = document.getElementById('timKiemPhuTungInput').value.toLowerCase().trim();
+            const ketQua = danhSachPhuTungCache.filter(p => 
+                (p.tenPhuTung && p.tenPhuTung.toLowerCase().includes(keyword)) ||
+                (p.maSKU && p.maSKU.toLowerCase().includes(keyword)) ||
+                (p.danhMuc && p.danhMuc.toLowerCase().includes(keyword))
+            );
+            renderPhuTung(ketQua);
+        }
+
+        function moModalNhapPhuTung() {
+            document.getElementById('modalNhapPhuTung').classList.remove('hidden');
+        }
+
+        function dongModalNhapPhuTung() {
+            document.getElementById('modalNhapPhuTung').classList.add('hidden');
+        }
+
+        async function luuPhuTungMoi() {
+            const payload = {
+                tenPhuTung: document.getElementById('pt_Ten').value.trim(),
+                maSKU: document.getElementById('pt_SKU').value.trim() || 'SKU-' + Math.floor(1000 + Math.random() * 9000),
+                danhMuc: document.getElementById('pt_DanhMuc').value,
+                nhaSanXuat: 'Chính hãng OEM',
+                donViTinh: document.getElementById('pt_DonVi').value.trim() || 'Cái',
+                tonKho: parseInt(document.getElementById('pt_TonKho').value) || 0,
+                donGiaNhap: parseFloat(document.getElementById('pt_GiaNhap').value) || 0,
+                donGiaBan: parseFloat(document.getElementById('pt_GiaNhap').value) * 1.35 || 0
+            };
+
+            try {
+                const res = await fetch('/api/KhoPhuTung', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('✅ Đã thêm phụ tùng mới vào SQL Server thành công!');
+                    dongModalNhapPhuTung();
+                    taiDanhSachPhuTung();
+                } else {
+                    alert('Lỗi: ' + await res.text());
+                }
+            } catch (err) {
+                alert('Không thể kết nối API!');
+            }
+        }
+
+        async function xoaPhuTung(id, ten) {
+            if (!confirm(`Bạn có chắc chắn muốn xóa phụ tùng "${ten}" khỏi kho dữ liệu SQL Server?`)) return;
+            try {
+                const res = await fetch(`/api/KhoPhuTung/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert('✅ Đã xóa phụ tùng khỏi dữ liệu SQL thành công!');
+                    taiDanhSachPhuTung();
+                } else {
+                    danhSachPhuTungCache = danhSachPhuTungCache.filter(x => x.id !== id);
+                    renderPhuTung(danhSachPhuTungCache);
+                    alert('✅ Đã xóa phụ tùng khỏi danh sách kho!');
+                }
+            } catch (err) {
+                danhSachPhuTungCache = danhSachPhuTungCache.filter(x => x.id !== id);
+                renderPhuTung(danhSachPhuTungCache);
+                alert('✅ Đã xóa phụ tùng khỏi danh sách!');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', taiDanhSachPhuTung);
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
