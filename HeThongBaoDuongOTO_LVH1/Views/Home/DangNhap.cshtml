@@ -1,0 +1,174 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare Pro - Đăng Nhập Hệ Thống</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Light / Night Theme Switch Styles -->
+    <link rel="stylesheet" href="/assets/theme-toggle.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+        html.dark body {
+            background: linear-gradient(135deg, #090e1d 0%, #0f172a 100%);
+        }
+        .btn-blue-main {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-blue-main:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+        }
+        .input-glow:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <!-- MAIN LOGIN CARD (SPLIT LAYOUT) -->
+    <div class="bg-white w-full max-w-4xl rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 min-h-[580px] relative">
+        
+        <!-- Nút quay về trang chủ (Góc trên trái) -->
+        <a href="/" class="absolute top-5 left-6 z-20 flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-800 transition">
+            <i class="fa-solid fa-arrow-left"></i> Trang chủ
+        </a>
+
+        <!-- Nút chuyển đổi Light / Night (Góc trên phải màn hình) -->
+        <div class="fixed top-6 right-6 z-50 flex items-center gap-2 bg-white/70 dark:bg-slate-900/70 p-1.5 rounded-full backdrop-blur-md border border-slate-200/60 dark:border-slate-800 shadow-md">
+            <div class="theme-switch-wrapper">
+                <button type="button" class="theme-switch-btn" aria-label="Chuyển đổi giao diện Sáng / Tối" role="switch">
+                    <div class="theme-switch__decor">
+                        <div class="theme-switch__cloud">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="theme-switch__stars">
+                            <span class="theme-switch__star"></span>
+                            <span class="theme-switch__star"></span>
+                            <span class="theme-switch__star"></span>
+                            <span class="theme-switch__star"></span>
+                        </div>
+                    </div>
+                    <div class="theme-switch__thumb">
+                        <i class="fa-solid fa-sun theme-switch__icon theme-switch__icon--sun"></i>
+                        <i class="fa-solid fa-moon theme-switch__icon theme-switch__icon--moon"></i>
+                    </div>
+                </button>
+                <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
+            </div>
+        </div>
+
+        <!-- CỘT TRÁI: FORM ĐĂNG NHẬP -->
+        <div class="md:col-span-6 lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between pt-14">
+            <div>
+                <!-- Tiêu đề Header -->
+                <div class="text-center sm:text-left mb-6">
+                    <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Welcome Back!</h1>
+                    <p class="text-xs sm:text-sm font-medium text-slate-400 mt-1.5">Vui lòng đăng nhập vào tài khoản của bạn</p>
+                </div>
+
+                <!-- Tabs Lựa chọn vai trò (Khách Hàng vs Quản Trị) -->
+                <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-6">
+                    <button id="tabBtnKhach" onclick="chuyenTab('khach')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-check text-blue-600"></i> Khách Hàng Thân Thiết
+                    </button>
+                    <button id="tabBtnAdmin" onclick="chuyenTab('admin')" class="flex-1 py-2.5 text-xs font-semibold rounded-xl transition text-slate-500 hover:text-slate-900 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i> Quản Trị Gara
+                    </button>
+                </div>
+
+                <!-- FORM 1: KHÁCH HÀNG THÂN THIẾT -->
+                <form id="formKhach" onsubmit="xuLyDangNhapKhach(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Số Điện Thoại / Biển Số Xe:</label>
+                        <div class="relative">
+                            <input type="text" id="inputSdtKhach" required placeholder="Nhập số điện thoại hoặc biển số xe" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none input-glow transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Mật Khẩu:</label>
+                        <div class="relative">
+                            <input type="password" id="inputKhachPass" placeholder="Nhập mật khẩu (hoặc để trống nếu chưa đặt)" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none input-glow transition">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer text-slate-600 font-medium">
+                            <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 accent-blue-600">
+                            <span>Remember Me</span>
+                        </label>
+                        <a href="/#lien-he" class="text-blue-600 font-bold hover:underline">Forgot Password?</a>
+                    </div>
+
+                    <!-- Nút Submit màu Xanh Biển -->
+                    <button type="submit" class="w-full btn-blue-main text-white font-extrabold py-3.5 px-6 rounded-2xl text-sm shadow-lg tracking-wide uppercase">
+                        Login
+                    </button>
+                </form>
+
+                <!-- FORM 2: QUẢN TRỊ GARA (ADMIN) -->
+                <form id="formAdmin" onsubmit="xuLyDangNhapAdmin(event)" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tên Đăng Nhập Quản Trị:</label>
+                        <input type="text" id="inputAdminUser" value="admin" required placeholder="Tên đăng nhập (VD: admin)" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none input-glow transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Mật Khẩu:</label>
+                        <input type="password" id="inputAdminPass" value="admin123" required placeholder="Mật khẩu quản trị" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none input-glow transition">
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer text-slate-600 font-medium">
+                            <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 border-slate-300 accent-blue-600">
+                            <span>Remember Me</span>
+                        </label>
+                        <span class="text-slate-400 font-medium">Quản trị viên</span>
+                    </div>
+
+                    <button type="submit" class="w-full btn-blue-main text-white font-extrabold py-3.5 px-6 rounded-2xl text-sm shadow-lg tracking-wide uppercase">
+                        Login
+                    </button>
+                </form>
+            </div>
+
+            <!-- Footer Link -->
+            <div class="text-center text-xs text-slate-500 pt-6">
+                Chưa từng làm dịch vụ tại Gara? 
+                <a href="/#dat-lich" class="font-bold text-blue-600 hover:underline">Đặt lịch trực tuyến ngay</a>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: BỨC TRANH CHIẾC XE VÀNG TRÊN CUNG ĐƯỜNG (FULL BANNER) -->
+        <div class="hidden md:block md:col-span-6 lg:col-span-5 relative bg-gradient-to-b from-sky-200 via-amber-100 to-amber-200 overflow-hidden">
+            <img src="/assets/images/login-car-banner.png" alt="AutoCare Car Driving Illustration" class="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700">
+            
+            <!-- Lớp phủ mềm mại & Badge -->
+            <div class="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-white/80 backdrop-blur-md border border-white/60 shadow-lg text-slate-900">
+                <div class="flex items-center gap-2 text-xs font-black text-amber-600 uppercase tracking-wider mb-0.5">
+                    <i class="fa-solid fa-sparkles"></i> AutoCare Pro Garage
+                </div>
+                <div class="text-xs font-bold text-slate-800">Hệ Thống Chăm Sóc &amp; Bảo Dưỡng Ô Tô Chuẩn 5 Sao</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT XỬ LÝ ĐĂNG NHẬP -->
+        <script src="/assets/theme-toggle.js"></script>
+</body>
+</html>
