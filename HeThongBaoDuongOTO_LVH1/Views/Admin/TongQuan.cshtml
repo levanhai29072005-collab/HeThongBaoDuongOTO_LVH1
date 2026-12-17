@@ -560,6 +560,218 @@
                                 <div>
                                     <p class="font-bold text-xs text-slate-900">30A-123.45 <span class="text-blue-600 font-semibold">- Bảo dưỡng nhanh (890.000đ)</span></p>
               <!-- JavaScript Gọi API Thống Kê Tổng Quan Từ SQL Server & Render 6 Khoang Động -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        // Thư viện ảnh xe ô tô phông trắng studio
+        const carImages = {
+            camry: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600&auto=format&fit=crop&q=80',
+            cx5: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&auto=format&fit=crop&q=80',
+            crv: 'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600&auto=format&fit=crop&q=80',
+            mercedes: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&auto=format&fit=crop&q=80',
+            santafe: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&auto=format&fit=crop&q=80',
+            vinfast: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&auto=format&fit=crop&q=80',
+            ranger: 'https://images.unsplash.com/photo-1551830820-330a71b99659?w=600&auto=format&fit=crop&q=80',
+            bmw: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&auto=format&fit=crop&q=80',
+            kia: 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&auto=format&fit=crop&q=80',
+            carDefault: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&auto=format&fit=crop&q=80'
+        };
+
+        function layHinhAnhXe(item) {
+            if (item.hinhAnh && item.hinhAnh.startsWith('http')) return item.hinhAnh;
+            const xe = ((item.tenXe || '') + ' ' + (item.hangXeDongXe || '') + ' ' + (item.hangXe || '') + ' ' + (item.dongXe || '')).toLowerCase();
+            if (xe.includes('camry') || xe.includes('toyota')) return carImages.camry;
+            if (xe.includes('cx-5') || xe.includes('cx5') || xe.includes('mazda')) return carImages.cx5;
+            if (xe.includes('cr-v') || xe.includes('crv') || xe.includes('honda') || xe.includes('civic')) return carImages.crv;
+            if (xe.includes('mercedes') || xe.includes('glc') || xe.includes('c200') || xe.includes('c300')) return carImages.mercedes;
+            if (xe.includes('santafe') || xe.includes('tucson') || xe.includes('hyundai')) return carImages.santafe;
+            if (xe.includes('vinfast') || xe.includes('vf8') || xe.includes('vf9')) return carImages.vinfast;
+            if (xe.includes('ranger') || xe.includes('ford')) return carImages.ranger;
+            if (xe.includes('bmw') || xe.includes('audi')) return carImages.bmw;
+            if (xe.includes('kia') || xe.includes('carnival')) return carImages.kia;
+            return carImages.carDefault;
+        }
+
+        function renderDanhSachKhoang(dsKhoang) {
+            const grid = document.getElementById('gridKhoangSuaChua');
+            if (!grid || !dsKhoang || dsKhoang.length === 0) return;
+
+            grid.innerHTML = dsKhoang.map(k => {
+                const isTrong = (k.trangThai === 'Trống' || !k.bienSoXe || k.bienSoXe === 'Khoang đang trống');
+                const tenKhoang = k.tenKhoang || `Khoang ${k.khoangId}`;
+                const hinhAnh = layHinhAnhXe(k);
+                const tienDo = k.tienDo || 70;
+                const isDoiVatTu = k.trangThai === 'Đợi vật tư';
+
+                if (isTrong) {
+                    const iconKhoang = (k.khoangId === 6) ? 'fa-shower' : (k.khoangId === 4 ? 'fa-wand-magic-sparkles' : 'fa-car');
+                    return `
+                        <div class="bg-slate-50/70 rounded-2xl border-2 border-dashed border-slate-200 p-6 flex flex-col justify-between text-center group hover:border-blue-400 hover:bg-blue-50/20 transition-all duration-300">
+                            <div>
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="font-bold text-xs text-slate-500 flex items-center gap-1.5">
+                                        <i class="fa-solid ${iconKhoang} text-slate-400"></i> ${tenKhoang}
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Sẵn sàng</span>
+                                </div>
+
+                                <div class="py-5 flex flex-col items-center">
+                                    <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-sm text-emerald-600 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-car"></i>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Khoang đang trống</h4>
+                                    <p class="text-xs text-slate-400 mt-1 max-w-[200px]">${k.dichVu || 'Cầu nâng đã dọn sạch, sẵn sàng tiếp nhận xe'}</p>
+                                </div>
+                            </div>
+
+                            <a href="/Admin/TiepNhan?khoang=${k.khoangId}" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Tiếp nhận xe vào khoang
+                            </a>
+                        </div>
+                    `;
+                }
+
+                // Khoang đang có xe sửa chữa
+                const badgeTrangThai = isDoiVatTu 
+                    ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-sm">Đợi vật tư</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-600 text-white shadow-sm">Đang sửa</span>`;
+
+                const progressBarColor = isDoiVatTu ? 'bg-amber-500' : 'bg-blue-600';
+                const progressTextColor = isDoiVatTu ? 'text-amber-600' : 'text-blue-600';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between group">
+                        <div>
+                            <!-- Header Khoang -->
+                            <div class="p-4 bg-slate-50/80 border-b border-slate-100 flex justify-between items-center">
+                                <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-car-side text-blue-600"></i> ${tenKhoang}
+                                </span>
+                                ${badgeTrangThai}
+                            </div>
+
+                            <!-- Ảnh Xe Phông Trắng Studio -->
+                            <div class="relative w-full h-40 bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-3 border-b border-slate-100">
+                                <img src="${hinhAnh}" alt="${k.tenXe || 'Xe'}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <span class="absolute top-2.5 left-3 bg-white/95 text-slate-900 font-black text-[10px] px-2 py-0.5 rounded-md border border-slate-200 shadow-sm">
+                                    🚘 ${k.bienSoXe}
+                                </span>
+                            </div>
+
+                            <!-- Thông tin chi tiết xe -->
+                            <div class="p-4 space-y-2">
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm truncate" title="${k.tenXe || 'Xe du lịch'}">${k.tenXe || 'Xe du lịch'}</h4>
+                                    <p class="text-xs text-slate-500 font-medium truncate" title="${k.dichVu || ''}">${k.dichVu || 'Bảo dưỡng định kỳ'}</p>
+                                </div>
+                                <div class="space-y-1 pt-1">
+                                    <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                                        <span>KTV: ${k.kyThuatVien || 'Trần Văn Bình'}</span>
+                                        <span class="${progressTextColor} font-bold">Tiến độ: ${tienDo}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                        <div class="${progressBarColor} h-full rounded-full" style="width: ${tienDo}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function taiThongKeTongQuan() {
+            try {
+                const response = await fetch('/api/TongQuan/ThongKe');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // 1. Cập nhật 4 thẻ KPI
+                    if (data.tongXeDangSua !== undefined) {
+                        document.getElementById('stat_Xe').innerHTML = `${data.tongXeDangSua} <span class="text-xs text-slate-400 font-normal">xe</span>`;
+                    }
+                    if (data.tongLichHenHomNay !== undefined) {
+                        document.getElementById('stat_Lich').innerHTML = `${data.tongLichHenHomNay} <span class="text-xs text-slate-400 font-normal">lịch</span>`;
+                    }
+                    if (data.doanhThu !== undefined) {
+                        document.getElementById('stat_DoanhThu').innerText = `${Number(data.doanhThu || 0).toLocaleString('vi-VN')}đ`;
+                    }
+                    if (data.phuTungCanhBao !== undefined) {
+                        document.getElementById('stat_PhuTung').innerHTML = `${data.phuTungCanhBao} <span class="text-xs text-slate-400 font-normal">mã hết</span>`;
+                    }
+
+                    // 2. Cập nhật Sidebar công suất
+                    if (data.congSuatKhoang) {
+                        document.getElementById('sidebar_CongSuatText').innerText = data.congSuatKhoang;
+                        document.getElementById('sidebar_CongSuatBar').style.width = `${data.phanTramKhoang || 66}%`;
+                    }
+
+                    // 3. Render 6 Khoang sửa chữa liên kết thời gian thực
+                    if (data.danhSachKhoang && data.danhSachKhoang.length > 0) {
+                        renderDanhSachKhoang(data.danhSachKhoang);
+                    }
+
+                    // 4. Render danh sách xe gần đây
+                    const boxXe = document.getElementById('danhSachXeTongQuan');
+                    if (data.xeGanDay && data.xeGanDay.length > 0) {
+                        boxXe.innerHTML = data.xeGanDay.map(lenh => `
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
+                                        <i class="fa-solid fa-car"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-xs text-slate-900">${lenh.bienSoXe} <span class="text-slate-400 font-normal">(${lenh.hangXeDongXe})</span></p>
+                                        <p class="text-[11px] text-slate-500">Chủ xe: ${lenh.hoTenChuXe || 'Vãng lai'} - ${lenh.soDienThoai || 'N/A'}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">${lenh.trangThai || 'Trong xưởng'}</span>
+                            </div>
+                        `).join('');
+                    }
+
+                    // 5. Render danh sách lịch hẹn gần đây
+                    const boxLich = document.getElementById('danhSachLichTongQuan');
+                    if (data.lichGanDay && data.lichGanDay.length > 0) {
+                        boxLich.innerHTML = data.lichGanDay.map(l => `
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                                        <i class="fa-solid fa-clock"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-xs text-slate-900">${l.bienSoXe} <span class="text-blue-600 font-semibold">- ${l.goiDichVu}</span></p>
+                                        <p class="text-[11px] text-slate-500">${new Date(l.ngayGioHen).toLocaleString('vi-VN')}</p>
+                                    </div>
+                                </div>
+                                <a href="/Admin/TiepNhan?bienSo=${encodeURIComponent(l.bienSoXe)}" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold shadow transition">
+                                    Tiếp nhận
+                                </a>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                console.warn('Backend offline, giữ nguyên UI mẫu.');
+            }
+        }
+
+        function capNhatLoiChaoTheoGio() {
+            const gio = new Date().getHours();
+            const el = document.getElementById('heroGreetingText');
+            if (!el) return;
+            if (gio >= 5 && gio < 12) {
+                el.innerText = 'Chào buổi sáng';
+            } else if (gio >= 12 && gio < 18) {
+                el.innerText = 'Chào buổi chiều';
+            } else {
+                el.innerText = 'Chào buổi tối';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            capNhatLoiChaoTheoGio();
+            taiThongKeTongQuan();
+        });
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
