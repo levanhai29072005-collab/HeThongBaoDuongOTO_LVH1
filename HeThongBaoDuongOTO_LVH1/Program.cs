@@ -52,4 +52,19 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// Chuyển hướng các đường dẫn .html cũ sang tuyến MVC chuẩn
+app.MapGet("/index.html", () => Results.Redirect("/"));
+app.MapGet("/dang-nhap", () => Results.Redirect("/Home/DangNhap"));
+app.MapGet("/dang-nhap.html", () => Results.Redirect("/Home/DangNhap"));
+app.MapGet("/khach-hang-portal", () => Results.Redirect("/Home/KhachHangPortal"));
+app.MapGet("/khach-hang-portal.html", () => Results.Redirect("/Home/KhachHangPortal"));
+app.MapGet("/pages/tong-quan.html", () => Results.Redirect("/Admin/TongQuan"));
+app.MapGet("/pages/tiep-nhan.html", () => Results.Redirect("/Admin/TiepNhan"));
+app.MapGet("/pages/lenh-sua-chua.html", () => Results.Redirect("/Admin/LenhSuaChua"));
+app.MapGet("/pages/kho-phu-tung.html", () => Results.Redirect("/Admin/KhoPhuTung"));
+app.MapGet("/pages/khach-hang.html", () => Results.Redirect("/Admin/KhachHang"));
+app.MapGet("/pages/lich-hen.html", () => Results.Redirect("/Admin/LichHen"));
+app.MapGet("/pages/bao-cao.html", () => Results.Redirect("/Admin/BaoCao"));
+app.MapGet("/pages/quan-ly-xml.html", () => Results.Redirect("/Admin/TrungTamXml"));
+
 app.Run();
