@@ -221,6 +221,156 @@
     </div>
 
     <!-- JavaScript Gọi API Lấy & Thêm Khách Hàng Từ SQL Server -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        let danhSachKhachHangCache = [];
+
+        // Dữ liệu mẫu phong phú dự phòng nếu DB vừa reset
+        const duLieuMauKhachHang = [
+            { id: 1, maKH: 'KH-001', hoTen: 'Nguyễn Văn Anh', soDienThoai: '0988123456', diaChi: 'Cầu Giấy, Hà Nội', hangThanhVien: 'VIP', tongChiTieu: 45800000 },
+            { id: 2, maKH: 'KH-002', hoTen: 'Lê Thị Bích', soDienThoai: '0912888999', diaChi: 'Quận 1, TP.HCM', hangThanhVien: 'Vàng', tongChiTieu: 18500000 },
+            { id: 3, maKH: 'KH-003', hoTen: 'Trần Minh Hoàng', soDienThoai: '0977654321', diaChi: 'Hải Châu, Đà Nẵng', hangThanhVien: 'Bạc', tongChiTieu: 8900000 },
+            { id: 4, maKH: 'KH-004', hoTen: 'Phạm Tuấn Dũng', soDienThoai: '0903112233', diaChi: 'Ba Đình, Hà Nội', hangThanhVien: 'VIP', tongChiTieu: 62400000 },
+            { id: 5, maKH: 'KH-005', hoTen: 'Hoàng Thu Trang', soDienThoai: '0965998877', diaChi: 'Đống Đa, Hà Nội', hangThanhVien: 'Thân thiết', tongChiTieu: 3200000 },
+            { id: 6, maKH: 'KH-006', hoTen: 'Vũ Đình Trọng', soDienThoai: '0982334455', diaChi: 'Thanh Xuân, Hà Nội', hangThanhVien: 'Bạc', tongChiTieu: 7500000 },
+            { id: 7, maKH: 'KH-007', hoTen: 'Đỗ Hải Nam', soDienThoai: '0915667788', diaChi: 'Quận 7, TP.HCM', hangThanhVien: 'Vàng', tongChiTieu: 24900000 },
+            { id: 8, maKH: 'KH-008', hoTen: 'Bùi Thanh Tâm', soDienThoai: '0938445566', diaChi: 'Hà Đông, Hà Nội', hangThanhVien: 'Thân thiết', tongChiTieu: 1650000 }
+        ];
+
+        async function taiDanhSachKhachHang() {
+            const tbody = document.getElementById('danhSachKhachHangTable');
+            try {
+                const response = await fetch('/api/KhachHang');
+                if (response.ok) {
+                    const data = await response.json();
+                    danhSachKhachHangCache = (data && data.length > 0) ? data : duLieuMauKhachHang;
+                    document.getElementById('tongSoKhachHangText').innerText = `Tổng cộng: ${danhSachKhachHangCache.length} khách hàng`;
+                    renderKhachHang(danhSachKhachHangCache);
+                } else {
+                    renderKhachHang(duLieuMauKhachHang);
+                }
+            } catch (error) {
+                renderKhachHang(duLieuMauKhachHang);
+            }
+        }
+
+        function renderKhachHang(list) {
+            const tbody = document.getElementById('danhSachKhachHangTable');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Không tìm thấy khách hàng nào.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((kh, idx) => {
+                const ma = kh.maKH || `KH-${String(kh.id || idx + 1).padStart(3, '0')}`;
+                const hang = kh.hangThanhVien || 'Thân thiết';
+                let badgeClass = 'bg-slate-100 text-slate-700';
+                if (hang === 'VIP') badgeClass = 'bg-purple-100 text-purple-700 border border-purple-200';
+                if (hang === 'Vàng') badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+                if (hang === 'Bạc') badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200';
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-bold text-blue-600">${ma}</td>
+                        <td class="p-4 font-bold text-slate-900 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center text-xs">
+                                ${kh.hoTen ? kh.hoTen.substring(0, 2).toUpperCase() : 'KH'}
+                            </div>
+                            <span>${kh.hoTen}</span>
+                        </td>
+                        <td class="p-4 font-semibold text-slate-700">${kh.soDienThoai}</td>
+                        <td class="p-4 text-slate-600">${kh.diaChi || 'Hà Nội'}</td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
+                                ${hang}
+                            </span>
+                        </td>
+                        <td class="p-4 text-right font-extrabold text-blue-600">${Number(kh.tongChiTieu || 0).toLocaleString('vi-VN')}đ</td>
+                        <td class="p-4 text-center flex items-center justify-center gap-2">
+                            <button onclick='xemHoSoKhach(${JSON.stringify(kh)})' class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition">Xem hồ sơ</button>
+                            <button onclick="xoaKhachHang(${kh.id}, '${kh.hoTen}')" class="text-red-500 hover:text-red-700 px-2 py-1 rounded-lg text-xs font-bold hover:bg-red-50 transition" title="Xóa khách hàng">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function locKhachHang() {
+            const keyword = document.getElementById('timKiemKhachHangInput').value.toLowerCase().trim();
+            const ketQua = danhSachKhachHangCache.filter(k => 
+                (k.hoTen && k.hoTen.toLowerCase().includes(keyword)) ||
+                (k.soDienThoai && k.soDienThoai.toLowerCase().includes(keyword)) ||
+                (k.maKH && k.maKH.toLowerCase().includes(keyword)) ||
+                (k.diaChi && k.diaChi.toLowerCase().includes(keyword))
+            );
+            renderKhachHang(ketQua);
+        }
+
+        function xemHoSoKhach(kh) {
+            document.getElementById('hoso_Avatar').innerText = kh.hoTen ? kh.hoTen.substring(0, 2).toUpperCase() : 'KH';
+            document.getElementById('hoso_Ten').innerText = kh.hoTen;
+            document.getElementById('hoso_Hang').innerText = `Hạng thành viên: ${kh.hangThanhVien || 'Thân thiết'}`;
+            document.getElementById('hoso_Sdt').innerText = kh.soDienThoai;
+            document.getElementById('hoso_DiaChi').innerText = kh.diaChi || 'Hà Nội';
+            document.getElementById('hoso_TongChiTieu').innerText = `${Number(kh.tongChiTieu || 0).toLocaleString('vi-VN')} đ`;
+            document.getElementById('modalHoSoKhach').classList.remove('hidden');
+        }
+
+        function dongModalHoSo() {
+            document.getElementById('modalHoSoKhach').classList.add('hidden');
+        }
+
+        function moModalThemKhachHang() {
+            document.getElementById('modalThemKhachHang').classList.remove('hidden');
+        }
+
+        function dongModalThemKhachHang() {
+            document.getElementById('modalThemKhachHang').classList.add('hidden');
+        }
+
+        async function luuKhachHangMoi() {
+            const payload = {
+                hoTen: document.getElementById('kh_HoTen').value.trim(),
+                soDienThoai: document.getElementById('kh_SoDienThoai').value.trim(),
+                email: document.getElementById('kh_Email').value.trim(),
+                diaChi: document.getElementById('kh_DiaChi').value.trim() || 'Hà Nội',
+                hangThanhVien: document.getElementById('kh_Hang').value,
+                tongChiTieu: 0
+            };
+
+            try {
+                const res = await fetch('/api/KhachHang', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('✅ Đã thêm khách hàng mới vào SQL Server thành công!');
+                    dongModalThemKhachHang();
+                    taiDanhSachKhachHang();
+                } else {
+                    alert('Lỗi: ' + await res.text());
+                }
+            } catch (err) {
+                alert('Không thể kết nối API!');
+            }
+        }
+
+        async function xoaKhachHang(id, ten) {
+            if (!confirm(`Bạn có chắc muốn xóa khách hàng "${ten}" khỏi danh bạ?`)) return;
+            try {
+                const res = await fetch(`/api/KhachHang/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert('✅ Đã xóa khách hàng thành công!');
+                    taiDanhSachKhachHang();
+                }
+            } catch (err) {
+                alert('Lỗi kết nối máy chủ!');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', taiDanhSachKhachHang);
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
