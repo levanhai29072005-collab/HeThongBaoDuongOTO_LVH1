@@ -1,0 +1,504 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare Pro - Tiếp Nhận Xe Dịch Vụ</title>
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Plus Jakarta Sans & Chakra Petch (Racing/Esports Font) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Chakra+Petch:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+    <!-- Light / Night Theme Switch Styles -->
+    <link rel="stylesheet" href="/assets/theme-toggle.css">
+    <style> 
+        body { font-family: 'Plus Jakarta Sans', sans-serif; } 
+        
+        .racing-font {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+
+        .racing-card-header {
+            font-family: 'Chakra Petch', sans-serif;
+            letter-spacing: 0.06em;
+        }
+
+        /* Khung biển số xe ô tô tiêu chuẩn VN */
+        .license-plate-frame {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 2.5px solid #0f172a;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.12);
+        }
+        html.dark .license-plate-frame {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-color: #64748b;
+        }
+
+        .license-plate-input {
+            font-family: 'Chakra Petch', monospace;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            text-align: center;
+            color: #0f172a;
+            background: transparent;
+            outline: none;
+            width: 100%;
+        }
+        html.dark .license-plate-input {
+            color: #f8fafc;
+        }
+
+        /* Slanted Header Badge */
+        .racing-slant-badge {
+            transform: skewX(-16deg);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-left: 4px solid #2563eb;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 2px solid #1d4ed8;
+            border-radius: 4px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+        }
+        .racing-skew-content {
+            transform: skewX(16deg);
+        }
+
+        /* Tiền tệ không ngắt dòng */
+        .price-nowrap {
+            white-space: nowrap !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR MENU TRÁI -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between flex-shrink-0">
+        <div>
+            <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white text-lg leading-tight">AutoCare Pro</h1>
+                    <p class="text-xs text-slate-400">Quản lý gara ô tô</p>
+                </div>
+            </div>
+
+            <!-- Menu Links (7 Mục Quản Trị Hệ Thống) -->
+            <nav class="p-3 space-y-1 text-slate-300">
+                <a href="/Admin/TongQuan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-shapes w-5 text-slate-400"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="/Admin/TiepNhan" class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl bg-blue-600/10 text-blue-400 border-l-4 border-blue-500">
+                    <i class="fa-solid fa-car-side w-5 text-blue-400"></i>
+                    <span>Tiếp nhận xe</span>
+                </a>
+                <a href="/Admin/LenhSuaChua" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-clipboard-list w-5 text-slate-400"></i>
+                    <span>Lệnh sửa chữa</span>
+                </a>
+                <a href="/Admin/LichHen" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-calendar-days w-5 text-slate-400"></i>
+                    <span>Lịch hẹn</span>
+                </a>
+                <a href="/Admin/KhachHang" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-users w-5 text-slate-400"></i>
+                    <span>Khách hàng</span>
+                </a>
+                <a href="/Admin/KhoPhuTung" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-box-archive w-5 text-slate-400"></i>
+                    <span>Kho phụ tùng</span>
+                </a>
+                <a href="/Admin/BaoCao" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-chart-line w-5 text-slate-400"></i>
+                    <span>Báo cáo</span>
+                </a>
+                <a href="/Admin/TrungTamXml" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-code w-5 text-slate-400"></i>
+                    <span>Trung tâm XML</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <a href="/" class="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-blue-400 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Xem giao diện Khách hàng</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENT KHU VỰC TIẾP NHẬN XE -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        <!-- HEADER ĐỒNG BỘ 100% VỚI TRANG TỔNG QUAN -->
+        <header class="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-3">
+                <!-- NÚT QUAY LẠI TỔNG QUAN THAY VÌ NÚT X LƠ LỬNG -->
+                <a href="/Admin/TongQuan" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl transition border border-slate-200 dark:border-slate-700 shadow-sm" title="Quay về trang Bảng điều khiển">
+                    <i class="fa-solid fa-arrow-left text-blue-600"></i>
+                    <span class="hidden sm:inline">Quay lại Tổng quan</span>
+                </a>
+
+                <!-- BADGE THỂ THAO RACING CHO TIẾP NHẬN -->
+                <div class="racing-slant-badge px-3.5 py-1.5 flex items-center">
+                    <span class="racing-skew-content flex items-center gap-1.5">
+                        <i class="fa-solid fa-car-side text-blue-400 text-xs"></i>
+                        <h2 class="text-xs sm:text-sm font-black text-white uppercase tracking-wider select-none racing-font">
+                            TIẾP NHẬN XE MỚI
+                        </h2>
+                    </span>
+                </div>
+
+                <!-- Ô Tra cứu nhanh -->
+                <div class="relative w-48 sm:w-72 hidden md:block">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="traCuuNhanhInput" oninput="traCuuNhanhKhachHang()" type="text" placeholder="Tìm theo SĐT hoặc biển số..."
+                        class="w-full pl-9 pr-4 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:bg-white transition">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Theme Light / Night Switch -->
+                <div class="theme-switch-wrapper">
+                    <button type="button" class="theme-switch-btn" aria-label="Chuyển đổi giao diện Sáng / Tối" role="switch">
+                        <div class="theme-switch__decor">
+                            <div class="theme-switch__cloud">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="theme-switch__stars">
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                            </div>
+                        </div>
+                        <div class="theme-switch__thumb">
+                            <i class="fa-solid fa-sun theme-switch__icon theme-switch__icon--sun"></i>
+                            <i class="fa-solid fa-moon theme-switch__icon theme-switch__icon--moon"></i>
+                        </div>
+                    </button>
+                    <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
+                </div>
+
+                <!-- ĐỒNG BỘ THÔNG TIN TÀI KHOẢN VỚI TỔNG QUAN (Avatar AD, Tên Lê Văn Hải, Giám đốc Quản trị) -->
+                <div class="flex items-center gap-3 border-l border-slate-200 pl-4">
+                    <div class="w-9 h-9 rounded-full bg-slate-900 text-amber-400 font-bold flex items-center justify-center text-sm shadow">AD</div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800 leading-tight">Lê Văn Hải</p>
+                        <p class="text-[11px] text-slate-500 font-medium">Giám đốc Quản trị</p>
+                    </div>
+                    <a href="/" onclick="localStorage.removeItem('autocare_admin_logged')" title="Đăng xuất khỏi Bảng Quản trị" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition ml-1">
+                        <i class="fa-solid fa-power-off text-sm"></i>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- NỘI DUNG FORM TIẾP NHẬN & CHỌN DỊCH VỤ (BỐ CỤC 3 CỘT NÂNG CẤP THỂ THAO) -->
+        <main class="flex-1 overflow-y-auto p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- ======================================================== -->
+            <!-- CỘT 1: // THÔNG TIN XE & CHỦ XE (DNA THỂ THAO & CÔNG NGHỆ) -->
+            <!-- ======================================================== -->
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5 flex flex-col justify-between">
+                <div class="space-y-3.5">
+                    <!-- TIÊU ĐỀ KHỐI THỂ THAO -->
+                    <div class="border-b border-slate-100 pb-2.5 flex items-center justify-between">
+                        <h3 class="racing-card-header font-black text-slate-900 text-sm flex items-center gap-1.5">
+                            <span class="text-blue-600 font-black">//</span> THÔNG TIN XE & CHỦ XE
+                        </h3>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hồ sơ #01</span>
+                    </div>
+
+                    <!-- MÔ PHỎNG BIỂN SỐ XE THẬT CỰC KỲ TRỰC QUAN -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                            <span>Biển số xe *</span>
+                            <span class="text-[10px] text-blue-600 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-fingerprint"></i> Mã nhận diện chính
+                            </span>
+                        </label>
+                        <div class="license-plate-frame p-1.5 flex items-center justify-between">
+                            <!-- Chấm ốc dập nổi bên trái -->
+                            <div class="w-3 h-3 rounded-full bg-slate-300 border border-slate-400 flex items-center justify-center text-[7px] text-slate-600 font-bold ml-1 select-none shadow-inner">
+                                •
+                            </div>
+                            <!-- Nội dung biển số có dải cờ nhỏ -->
+                            <div class="flex-1 px-2 flex items-center justify-center gap-2">
+                                <span class="text-xs select-none font-bold text-slate-400 tracking-tighter">🇻🇳 VN</span>
+                                <input id="bienSoXe" required type="text" placeholder="30A-123.45"
+                                    class="license-plate-input" autofocus>
+                            </div>
+                            <!-- Chấm ốc dập nổi bên phải -->
+                            <div class="w-3 h-3 rounded-full bg-slate-300 border border-slate-400 flex items-center justify-center text-[7px] text-slate-600 font-bold mr-1 select-none shadow-inner">
+                                •
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hãng xe</label>
+                            <select id="hangXe" class="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                                <option value="Porsche">Porsche</option>
+                                <option value="Toyota" selected>Toyota</option>
+                                <option value="Mazda">Mazda</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Hyundai">Hyundai</option>
+                                <option value="Mercedes-Benz">Mercedes-Benz</option>
+                                <option value="BMW">BMW</option>
+                                <option value="VinFast">VinFast</option>
+                                <option value="Ford">Ford</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Dòng xe</label>
+                            <input id="dongXe" type="text" placeholder="VD: Camry 2.5Q"
+                                class="w-full px-3 py-2 text-xs font-medium border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Số ODO (km)</label>
+                            <input id="soOdo" type="number" placeholder="45000"
+                                class="w-full px-3 py-2 text-xs font-medium border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mức nhiên liệu</label>
+                            <select id="mucNhienLieu" class="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-slate-50">
+                                <option value="1/4 bình">1/4 bình</option>
+                                <option value="1/2 bình" selected>1/2 bình</option>
+                                <option value="3/4 bình">3/4 bình</option>
+                                <option value="Đầy bình">Đầy bình</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- DROPDOWN KHOANG SỬA CHỮA CÓ HIỂN THỊ TRỰC TIẾP TRẠNG THÁI MÀU SẮC -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                            <span>Khoang sửa chữa phân công *</span>
+                            <span class="text-[10px] text-slate-400">Trực quan xưởng</span>
+                        </label>
+                        <select id="khoangSuaChua" class="w-full px-3 py-2 text-xs font-bold border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition text-slate-900">
+                            <option value="Khoang 1 - Cầu nâng 4 trụ">🔴 Khoang 1 - Cầu nâng 4 trụ (Đang bận - 30A-123.45)</option>
+                            <option value="Khoang 2 - Cầu nâng cắt kéo">🔴 Khoang 2 - Cầu nâng cắt kéo (Đang bận - 51F-888.99)</option>
+                            <option value="Khoang 3 - Cầu nâng 2 trụ">🟡 Khoang 3 - Cầu nâng 2 trụ (Đợi vật tư - 43A-061.92)</option>
+                            <option value="Khoang 4 - Phòng Sơn/Detailing" selected>🟢 Khoang 4 - Phòng Sơn/Detailing (Trống - Sẵn sàng)</option>
+                            <option value="Khoang 5 - Cầu nâng sửa nhanh">🟢 Khoang 5 - Cầu nâng sửa nhanh (Trống - Sẵn sàng)</option>
+                            <option value="Khoang 6 - Khoang rửa xe">🟢 Khoang 6 - Khoang rửa xe & Giao xe (Trống - Sẵn sàng)</option>
+                        </select>
+                    </div>
+
+                    <!-- BỔ SUNG TRƯỜNG: KỸ THUẬT VIÊN PHỤ TRÁCH -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                            <span>Kỹ thuật viên phụ trách</span>
+                            <span class="text-[10px] text-blue-600 font-semibold">Chuyên môn</span>
+                        </label>
+                        <select id="kyThuatVien" class="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                            <option value="Trần Văn Bình" selected>Trần Văn Bình (Trưởng nhóm KTV Máy - Gầm)</option>
+                            <option value="Phạm Hoàng Nam">Phạm Hoàng Nam (KTV Điện & Chẩn đoán ECU)</option>
+                            <option value="Nguyễn Kỳ Thuật">Nguyễn Kỳ Thuật (KTV Đồng - Sơn - Gò)</option>
+                            <option value="Lê Thanh Tùng">Lê Thanh Tùng (KTV Bảo dưỡng nhanh)</option>
+                            <option value="Chưa phân công">Để Trưởng xưởng điều phối sau</option>
+                        </select>
+                    </div>
+
+                    <!-- BỔ SUNG TRƯỜNG: HẸN GIỜ GIAO XE DỰ KIẾN (LIÊN KẾT LỊCH HẸN) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                            <span>Hẹn giờ giao xe dự kiến</span>
+                            <span class="text-[10px] text-emerald-600 font-semibold">Khách nhận xe</span>
+                        </label>
+                        <div class="space-y-1.5">
+                            <input id="henGioGiaoXe" type="datetime-local" class="w-full px-3 py-2 text-xs font-bold border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                            <!-- Nút chọn nhanh mốc giờ giao xe -->
+                            <div class="flex items-center gap-1.5 text-[10px]">
+                                <button type="button" onclick="chonNhanhGioGiao(2)" class="px-2 py-0.5 font-bold bg-slate-100 hover:bg-blue-100 hover:text-blue-700 rounded-md transition">+2 Giờ</button>
+                                <button type="button" onclick="chonNhanhGioGiao('today_1730')" class="px-2 py-0.5 font-bold bg-slate-100 hover:bg-blue-100 hover:text-blue-700 rounded-md transition">17:30 Hôm nay</button>
+                                <button type="button" onclick="chonNhanhGioGiao('tomorrow_1100')" class="px-2 py-0.5 font-bold bg-slate-100 hover:bg-blue-100 hover:text-blue-700 rounded-md transition">11:00 Ngày mai</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THÔNG TIN CHỦ XE -->
+                <div class="border-t border-slate-100 pt-3 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Họ tên chủ xe *</label>
+                            <input id="hoTenChuXe" required type="text" placeholder="Nguyễn Văn A"
+                                class="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Số điện thoại *</label>
+                            <input id="soDienThoai" required type="tel" placeholder="0912 345 678"
+                                class="w-full px-3 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 transition">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- CỘT 2: // CHỌN DỊCH VỤ & HẠNG MỤC SỬA CHỮA (DNA THỂ THAO) -->
+            <!-- ======================================================== -->
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                    <h3 class="racing-card-header font-black text-slate-900 text-sm flex items-center gap-1.5">
+                        <span class="text-blue-600 font-black">//</span> CHỌN DỊCH VỤ & HẠNG MỤC
+                    </h3>
+                    <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200/60">
+                        Chọn nhiều mục
+                    </span>
+                </div>
+
+                <!-- Thẻ Dịch Vụ Grid (Tự động tính giá động thời gian thực) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Gói 1: Rửa xe -->
+                    <label id="card_dv1" class="border border-slate-200 p-3.5 rounded-xl cursor-pointer block transition relative bg-slate-50/50 hover:border-blue-400 group">
+                        <input type="checkbox" onchange="tinhToanBaoGia()" data-name="Rửa xe cơ bản & Hút bụi" data-price="150000" class="chk-dichvu absolute top-3.5 right-3.5 w-4 h-4 accent-blue-600 cursor-pointer">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-shower text-blue-500 text-xs"></i>
+                            <p class="font-bold text-xs text-slate-900">Rửa xe cơ bản</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 my-1 leading-snug">Rửa bọt tuyết, dưỡng lốp & hút bụi nội thất</p>
+                        <p class="text-xs font-extrabold text-blue-600 mt-2 price-nowrap">150.000 đ <span class="text-[10px] text-slate-400 font-normal">/ 45p</span></p>
+                    </label>
+
+                    <!-- Gói 2: Bảo dưỡng nhanh -->
+                    <label id="card_dv2" class="border-2 border-blue-600 p-3.5 rounded-xl cursor-pointer block transition relative bg-blue-50/30 group">
+                        <input type="checkbox" checked onchange="tinhToanBaoGia()" data-name="Bảo dưỡng nhanh (Dầu nhớt & Lọc)" data-price="890000" class="chk-dichvu absolute top-3.5 right-3.5 w-4 h-4 accent-blue-600 cursor-pointer">
+                        <span class="text-[9px] font-bold bg-blue-600 text-white px-1.5 py-0.5 rounded uppercase">Phổ biến</span>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <i class="fa-solid fa-oil-can text-blue-600 text-xs"></i>
+                            <p class="font-bold text-xs text-slate-900">Bảo dưỡng nhanh</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 my-1 leading-snug">Thay dầu, lọc nhớt, kiểm tra 30 hạng mục gầm</p>
+                        <p class="text-xs font-extrabold text-blue-600 mt-2 price-nowrap">890.000 đ <span class="text-[10px] text-slate-400 font-normal">/ 1 giờ</span></p>
+                    </label>
+
+                    <!-- Gói 3: Sửa chữa chuyên sâu -->
+                    <label id="card_dv3" class="border border-slate-200 p-3.5 rounded-xl cursor-pointer block transition relative bg-slate-50/50 hover:border-blue-400 group">
+                        <input type="checkbox" onchange="tinhToanBaoGia()" data-name="Sửa chữa chuyên sâu máy & gầm" data-price="8500000" class="chk-dichvu absolute top-3.5 right-3.5 w-4 h-4 accent-blue-600 cursor-pointer">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-gears text-amber-500 text-xs"></i>
+                            <p class="font-bold text-xs text-slate-900">Sửa chữa toàn diện</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 my-1 leading-snug">Đại tu máy gầm, hạ hộp số, chẩn đoán điện</p>
+                        <p class="text-xs font-extrabold text-blue-600 mt-2 price-nowrap">8.500.000 đ <span class="text-[10px] text-slate-400 font-normal">/ Gói</span></p>
+                    </label>
+
+                    <!-- Gói 4: Đánh bóng Ceramic -->
+                    <label id="card_dv4" class="border border-slate-200 p-3.5 rounded-xl cursor-pointer block transition relative bg-slate-50/50 hover:border-blue-400 group">
+                        <input type="checkbox" onchange="tinhToanBaoGia()" data-name="Đánh bóng & Phủ Ceramic 9H" data-price="3500000" class="chk-dichvu absolute top-3.5 right-3.5 w-4 h-4 accent-blue-600 cursor-pointer">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-wand-magic-sparkles text-purple-500 text-xs"></i>
+                            <p class="font-bold text-xs text-slate-900">Đánh bóng Ceramic</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 my-1 leading-snug">Hiệu chỉnh bề mặt sơn 3 bước & phủ bóng 9H</p>
+                        <p class="text-xs font-extrabold text-blue-600 mt-2 price-nowrap">3.500.000 đ <span class="text-[10px] text-slate-400 font-normal">/ 6 giờ</span></p>
+                    </label>
+                </div>
+
+                <!-- Ghi chú bổ sung của khách -->
+                <div class="pt-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Yêu cầu kiểm tra thêm / Hiện tượng xe:</label>
+                    <textarea id="ghiChuXe" rows="3" placeholder="VD: Khách báo xe có tiếng kêu cọt kẹt khi qua gờ giảm tốc, kiểm tra thêm má phanh và cao su chân máy..."
+                        class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600 transition"></textarea>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- CỘT 3: // BÁO GIÁ TẠM TÍNH (RECEIPT STYLE & THÊM PHỤ TÙNG) -->
+            <!-- ======================================================== -->
+            <div class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="space-y-3.5">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                        <h3 class="racing-card-header font-black text-slate-900 text-sm flex items-center gap-1.5">
+                            <span class="text-blue-600 font-black">//</span> BÁO GIÁ TẠM TÍNH
+                        </h3>
+                        <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            Chuẩn 100%
+                        </span>
+                    </div>
+
+                    <!-- KHỐI HÓA ĐƠN BIÊN NHẬN (RECEIPT STYLE VỚI VIỀN NÉT ĐỨT) -->
+                    <div class="border-2 border-dashed border-slate-200 rounded-xl p-3 bg-slate-50/80 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider pb-1 border-b border-slate-200">
+                            <span>Hạng mục</span>
+                            <span class="price-nowrap">Thành tiền</span>
+                        </div>
+
+                        <!-- Danh sách các dịch vụ & phụ tùng đã chọn (Động) -->
+                        <div id="danhSachBaoGiaItems" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                            <!-- Render động qua JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- KHU VỰC: THÊM NHANH PHỤ TÙNG & VẬT TƯ THAY THẾ -->
+                    <div class="bg-blue-50/40 p-3 rounded-xl border border-blue-100 space-y-2">
+                        <p class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                            <i class="fa-solid fa-toolbox text-blue-600"></i> Thêm phụ tùng nhanh:
+                        </p>
+                        <div class="flex items-center gap-1.5">
+                            <select id="quickPhuTungSelect" class="w-full px-2 py-1.5 text-xs border border-slate-200 rounded-lg bg-white font-medium focus:border-blue-600">
+                                <option value="120000|Lọc dầu chính hãng">Lọc dầu chính hãng - 120.000đ</option>
+                                <option value="650000|Dầu nhớt Mobil 1 5W-30 (4L)">Dầu Mobil 1 5W30 (4L) - 650.000đ</option>
+                                <option value="150000|Nước làm mát Castrol">Nước làm mát - 150.000đ</option>
+                                <option value="250000|Bugi đánh lửa NGK Iridium">Bugi NGK Iridium - 250.000đ</option>
+                                <option value="1250000|Má phanh trước Brembo">Má phanh Brembo - 1.250.000đ</option>
+                            </select>
+                            <button type="button" onclick="themPhuTungNhanh()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm transition whitespace-nowrap">
+                                + Thêm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC TỔNG CỘNG TIỀN (ĐẨY LÊN CAO, KHÔNG BỊ TRỐNG KHOẢNG TRẮNG ĐÁY) -->
+                <div class="border-t-2 border-slate-100 pt-3 space-y-2">
+                    <div class="flex justify-between text-xs text-slate-500">
+                        <span>Tiền dịch vụ:</span>
+                        <span id="txt_TamTinh" class="font-bold text-slate-800 price-nowrap">890.000 đ</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500">
+                        <span>Phụ tùng thêm:</span>
+                        <span id="txt_VatTu" class="font-bold text-slate-800 price-nowrap">0 đ</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500">
+                        <span>VAT (8%):</span>
+                        <span id="txt_ThueVAT" class="font-semibold text-slate-800 price-nowrap">71.200 đ</span>
+                    </div>
+                    <div class="flex justify-between items-baseline border-t border-slate-200 pt-2">
+                        <span class="text-xs font-extrabold text-slate-800 uppercase">Tổng cộng:</span>
+                        <span id="txt_TongCong" class="text-blue-600 text-xl font-black racing-font price-nowrap">961.200 đ</span>
+                    </div>
+
+                    <!-- NÚT BẤM CTA TIẾP NHẬN & TẠO LỆNH (FONT ĐẬM CÁ TÍNH, MŨI TÊN TỐC ĐỘ →) -->
+                    <button onclick="luuTiepNhanXe()"
+                        class="w-full mt-2 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 active:scale-[0.98] text-white font-black text-xs sm:text-sm tracking-wide rounded-xl shadow-lg shadow-blue-500/30 transition-all flex items-center justify-center gap-2 group cursor-pointer racing-font">
+                        <span>TIẾP NHẬN XE & TẠO LỆNH</span>
+                        <i class="fa-solid fa-arrow-right-long text-sm group-hover:translate-x-1.5 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JavaScript Tính Toán Giá Động & Gửi API Tiếp Nhận -->
+        <script src="/assets/theme-toggle.js"></script>
+</body>
+</html>
