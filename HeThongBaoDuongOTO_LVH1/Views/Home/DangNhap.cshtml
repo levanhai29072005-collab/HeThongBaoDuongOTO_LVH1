@@ -169,6 +169,84 @@
     </div>
 
     <!-- SCRIPT XỬ LÝ ĐĂNG NHẬP -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        const API_BASE = '/api';
+
+        function chuyenTab(tab) {
+            const btnKhach = document.getElementById('tabBtnKhach');
+            const btnAdmin = document.getElementById('tabBtnAdmin');
+            const formKhach = document.getElementById('formKhach');
+            const formAdmin = document.getElementById('formAdmin');
+
+            if (tab === 'khach') {
+                btnKhach.className = 'flex-1 py-2.5 text-xs font-bold rounded-xl transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2';
+                btnAdmin.className = 'flex-1 py-2.5 text-xs font-semibold rounded-xl transition text-slate-500 hover:text-slate-900 flex items-center justify-center gap-2';
+                formKhach.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                btnAdmin.className = 'flex-1 py-2.5 text-xs font-bold rounded-xl transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-2';
+                btnKhach.className = 'flex-1 py-2.5 text-xs font-semibold rounded-xl transition text-slate-500 hover:text-slate-900 flex items-center justify-center gap-2';
+                formAdmin.classList.remove('hidden');
+                formKhach.classList.add('hidden');
+            }
+        }
+
+        function dienSdt(sdt) {
+            document.getElementById('inputSdtKhach').value = sdt;
+        }
+
+        async function xuLyDangNhapKhach(e) {
+            e.preventDefault();
+            const sdt = document.getElementById('inputSdtKhach').value.trim();
+            const pass = document.getElementById('inputKhachPass') ? document.getElementById('inputKhachPass').value.trim() : '';
+            if (!sdt) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/KhachHang/dang-nhap`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ TaiKhoan: sdt, MatKhau: pass, VaiTro: 'KhachHang' })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.thanhCong) {
+                    localStorage.setItem('autocare_customer_sdt', data.khachHang.soDienThoai);
+                    localStorage.removeItem('autocare_admin_logged');
+                    window.location.href = data.urlChuyenHuong;
+                } else {
+                    alert(`⚠ ${data.thongDiep || 'Không tìm thấy thông tin khách hàng thân thiết. Vui lòng thử lại hoặc liên hệ hotline.'}`);
+                }
+            } catch (err) {
+                alert('Không thể kết nối đến Backend API.');
+            }
+        }
+
+        async function xuLyDangNhapAdmin(e) {
+            e.preventDefault();
+            const user = document.getElementById('inputAdminUser').value.trim();
+            const pass = document.getElementById('inputAdminPass').value.trim();
+
+            try {
+                const res = await fetch(`${API_BASE}/KhachHang/dang-nhap`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ TaiKhoan: user, MatKhau: pass, VaiTro: 'Admin' })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.thanhCong) {
+                    localStorage.setItem('autocare_admin_logged', 'true');
+                    localStorage.removeItem('autocare_customer_sdt');
+                    window.location.href = data.urlChuyenHuong;
+                } else {
+                    alert('Đăng nhập thất bại.');
+                }
+            } catch (err) {
+                alert('Không thể kết nối đến Backend API.');
+            }
+        }
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
+
 </html>
