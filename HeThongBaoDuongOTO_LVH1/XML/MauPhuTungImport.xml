@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DanhSachPhuTung xmlns="http://autocarepro.vn/xml/phutung"
+  NgayTao="2026-10-06T16:00:00"
+  NguoiLap="Nguyễn Văn Quản Lý"
+  Gara="AutoCare Pro - Hệ Thống Dịch Vụ Xe Hơi">
+  <PhuTung>
+    <MaSKU>PT-NHOT-CAST-01</MaSKU>
+    <TenPhuTung>Dầu nhớt Castrol Magnatec 5W-30 (Can 4L)</TenPhuTung>
+    <DanhMuc>Dầu nhớt &amp; Phụ gia</DanhMuc>
+    <NhaSanXuat>Castrol</NhaSanXuat>
+    <TonKho>35</TonKho>
+    <TonKhoToiThieu>8</TonKhoToiThieu>
+    <DonGiaNhap>480000</DonGiaNhap>
+    <DonGiaBan>650000</DonGiaBan>
+    <DonViTinh>Can</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+  <PhuTung>
+    <MaSKU>PT-LOC-GIO-TOY-02</MaSKU>
+    <TenPhuTung>Lọc gió động cơ Toyota Vios/Yaris chính hãng</TenPhuTung>
+    <DanhMuc>Lọc gió &amp; Lọc dầu</DanhMuc>
+    <NhaSanXuat>Denso Japan</NhaSanXuat>
+    <TonKho>20</TonKho>
+    <TonKhoToiThieu>5</TonKhoToiThieu>
+    <DonGiaNhap>160000</DonGiaNhap>
+    <DonGiaBan>250000</DonGiaBan>
+    <DonViTinh>Cái</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+  <PhuTung>
+    <MaSKU>PT-BO-PHANH-BOSCH-03</MaSKU>
+    <TenPhuTung>Bộ má phanh trước gốm cao cấp Bosch Ceramic</TenPhuTung>
+    <DanhMuc>Hệ thống phanh</DanhMuc>
+    <NhaSanXuat>Bosch Germany</NhaSanXuat>
+    <TonKho>12</TonKho>
+    <TonKhoToiThieu>4</TonKhoToiThieu>
+    <DonGiaNhap>720000</DonGiaNhap>
+    <DonGiaBan>980000</DonGiaBan>
+    <DonViTinh>Bộ</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+  <PhuTung>
+    <MaSKU>PT-BUG-IRIDIUM-NGK-04</MaSKU>
+    <TenPhuTung>Bugi bạch kim NGK Iridium Laser (Hộp 4 cái)</TenPhuTung>
+    <DanhMuc>Hệ thống điện &amp; Bugi</DanhMuc>
+    <NhaSanXuat>NGK Spark Plug</NhaSanXuat>
+    <TonKho>15</TonKho>
+    <TonKhoToiThieu>5</TonKhoToiThieu>
+    <DonGiaNhap>400000</DonGiaNhap>
+    <DonGiaBan>560000</DonGiaBan>
+    <DonViTinh>Hộp</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+  <PhuTung>
+    <MaSKU>PT-GAT-MUA-MICHELIN-05</MaSKU>
+    <TenPhuTung>Gạt mưa silicon thân mềm Michelin RainForce 24 inch</TenPhuTung>
+    <DanhMuc>Phụ kiện &amp; Ngoại thất</DanhMuc>
+    <NhaSanXuat>Michelin</NhaSanXuat>
+    <TonKho>28</TonKho>
+    <TonKhoToiThieu>6</TonKhoToiThieu>
+    <DonGiaNhap>190000</DonGiaNhap>
+    <DonGiaBan>290000</DonGiaBan>
+    <DonViTinh>Cặp</DonViTinh>
+    <TrangThai>Dồi dào</TrangThai>
+  </PhuTung>
+</DanhSachPhuTung>
