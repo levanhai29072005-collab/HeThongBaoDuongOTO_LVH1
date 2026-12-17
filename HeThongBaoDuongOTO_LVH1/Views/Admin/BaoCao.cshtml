@@ -1,0 +1,351 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare Pro - Doanh Thu & Quản Lý Hóa Đơn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Light / Night Theme Switch Styles -->
+    <link rel="stylesheet" href="/assets/theme-toggle.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style> 
+        body { font-family: 'Plus Jakarta Sans', sans-serif; } 
+        @@media print {
+            body * { visibility: hidden; }
+            #inHoaDonModalContent, #inHoaDonModalContent * { visibility: visible; }
+            #inHoaDonModalContent { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR MENU TRÁI -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between flex-shrink-0">
+        <div>
+            <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white text-lg leading-tight">AutoCare Pro</h1>
+                    <p class="text-xs text-slate-400">Quản lý gara ô tô</p>
+                </div>
+            </div>
+
+            <!-- Menu Links (7 Mục Quản Trị Hệ Thống) -->
+            <nav class="p-3 space-y-1 text-slate-300">
+                <a href="/Admin/TongQuan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-shapes w-5 text-slate-400"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="/Admin/TiepNhan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-car-side w-5 text-slate-400"></i>
+                    <span>Tiếp nhận xe</span>
+                </a>
+                <a href="/Admin/LenhSuaChua" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-clipboard-list w-5 text-slate-400"></i>
+                    <span>Lệnh sửa chữa</span>
+                </a>
+                <a href="/Admin/LichHen" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-calendar-days w-5 text-slate-400"></i>
+                    <span>Lịch hẹn</span>
+                </a>
+                <a href="/Admin/KhachHang" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-users w-5 text-slate-400"></i>
+                    <span>Khách hàng</span>
+                </a>
+                <a href="/Admin/KhoPhuTung" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-box-archive w-5 text-slate-400"></i>
+                    <span>Kho phụ tùng</span>
+                </a>
+                <a href="/Admin/BaoCao" class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl bg-blue-600/10 text-blue-400 border-l-4 border-blue-500">
+                    <i class="fa-solid fa-chart-line w-5 text-blue-400"></i>
+                    <span>Báo cáo</span>
+                </a>
+                <a href="/Admin/TrungTamXml" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-code w-5 text-slate-400"></i>
+                    <span>Trung tâm XML</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <a href="/" class="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-blue-400 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Xem giao diện Khách hàng</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between flex-shrink-0">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Báo Cáo Doanh Thu & Quản Lý Hóa Đơn</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- Theme Light / Night Switch -->
+                <div class="theme-switch-wrapper">
+                    <button type="button" class="theme-switch-btn" aria-label="Chuyển đổi giao diện Sáng / Tối" role="switch">
+                        <div class="theme-switch__decor">
+                            <div class="theme-switch__cloud">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="theme-switch__stars">
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                            </div>
+                        </div>
+                        <div class="theme-switch__thumb">
+                            <i class="fa-solid fa-sun theme-switch__icon theme-switch__icon--sun"></i>
+                            <i class="fa-solid fa-moon theme-switch__icon theme-switch__icon--moon"></i>
+                        </div>
+                    </button>
+                    <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
+                </div>
+
+                <button onclick="xuatBaoCaoExcel()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel"></i> Xuất Báo Cáo Excel (CSV)
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 space-y-6">
+            
+            <!-- 4 THẺ DOANH THU CHI TIẾT (HÔM NAY / TUẦN NÀY / THÁNG NÀY / TÍCH LŨY) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Thẻ 1: Doanh Thu Hôm Nay -->
+                <div class="bg-white p-5 rounded-2xl border-2 border-blue-500 shadow-sm flex items-center justify-between relative overflow-hidden bg-blue-50/20">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                            <p class="text-xs font-bold text-blue-600 uppercase">Doanh Thu Hôm Nay</p>
+                        </div>
+                        <h3 id="dt_HomNay" class="text-2xl font-extrabold text-blue-700 mt-1">3.780.000đ</h3>
+                        <p id="sub_HomNay" class="text-xs text-slate-500 mt-0.5">2 hóa đơn đã thu tiền</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                </div>
+
+                <!-- Thẻ 2: Doanh Thu Tuần Này -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase">Doanh Thu Tuần Này</p>
+                        <h3 id="dt_TuanNay" class="text-2xl font-extrabold text-slate-900 mt-1">15.890.000đ</h3>
+                        <p class="text-xs text-green-600 font-semibold mt-0.5"><i class="fa-solid fa-arrow-up"></i> +18% so với tuần trước</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-chart-simple"></i>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3: Doanh Thu Tháng Này -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase">Doanh Thu Tháng 10</p>
+                        <h3 id="dt_ThangNay" class="text-2xl font-extrabold text-slate-900 mt-1">38.400.000đ</h3>
+                        <p class="text-xs text-blue-600 font-semibold mt-0.5">Mục tiêu: 85.000.000đ</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                </div>
+
+                <!-- Thẻ 4: Tổng Doanh Thu Toàn Hệ Thống -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase">Tổng Doanh Thu CSDL</p>
+                        <h3 id="dt_Tong" class="text-2xl font-extrabold text-emerald-600 mt-1">45.800.000đ</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Dữ liệu từ 14 bảng SQL</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG CHI TIẾT HÓA ĐƠN & PHIẾU THU TIỀN -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-3">
+                <div class="p-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-4 bg-slate-50/50">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-receipt text-blue-600"></i> Danh Sách Hóa Đơn & Phiếu Thu Dịch Vụ
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Tra cứu chi tiết từng phiếu thu tiền, in hóa đơn GTGT cho khách hàng</p>
+                    </div>
+                    <div class="relative w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input id="timKiemHoaDonInput" oninput="locHoaDon()" type="text" placeholder="Tìm theo mã HĐ, biển số, tên KH..." class="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold uppercase border-b border-slate-200">
+                                <th class="p-4">Mã Hóa Đơn</th>
+                                <th class="p-4">Biển Số Xe</th>
+                                <th class="p-4">Khách Hàng</th>
+                                <th class="p-4">Thời Gian Lập</th>
+                                <th class="p-4">Hình Thức</th>
+                                <th class="p-4 text-right">Tổng Tiền Thu</th>
+                                <th class="p-4 text-center">Trạng Thái</th>
+                                <th class="p-4 text-center">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="danhSachHoaDonTable" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                            <tr class="hover:bg-slate-50">
+                                <td colspan="8" class="p-6 text-center text-slate-400">Đang tải danh sách hóa đơn từ SQL Server...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Charts Grid: 2 Biểu đồ thống kê -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-blue-600"></i> Tỷ Trọng Doanh Thu Theo Gói Dịch Vụ
+                    </h3>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="servicePieChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-blue-600"></i> Xu Hướng Doanh Thu Tháng 10
+                    </h3>
+                    <div class="h-64">
+                        <canvas id="monthlyBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL XEM CHI TIẾT & IN HÓA ĐƠN GTGT -->
+    <div id="modalInHoaDon" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <span class="text-xs font-bold text-slate-500 uppercase">Hóa Đơn Điện Tử / Phiếu Thu Dịch Vụ</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> In Hóa Đơn
+                    </button>
+                    <button onclick="dongModalHoaDon()" class="text-slate-400 hover:text-slate-600 text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- Modal Printable Body -->
+            <div id="inHoaDonModalContent" class="p-8 overflow-y-auto space-y-6 text-slate-800 bg-white">
+                
+                <!-- Gara Header & Logo -->
+                <div class="flex justify-between items-start border-b border-slate-200 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white text-base font-bold">
+                                <i class="fa-solid fa-wrench"></i>
+                            </div>
+                            <h2 class="text-xl font-extrabold text-blue-600">AUTOCARE PRO GARAGE</h2>
+                        </div>
+                        <p class="text-xs text-slate-500">Trung Tâm Bảo Dưỡng & Sửa Chữa Ô Tô Chuyên Nghiệp</p>
+                        <p class="text-xs text-slate-500">Địa chỉ: Số 123 Đường Cầu Giấy, Hà Nội | Hotline: 0979.488.606</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm font-extrabold text-slate-900 block" id="hd_Ma">HD-2026-001</span>
+                        <span class="text-xs text-slate-400" id="hd_Ngay">01/10/2026 14:30</span>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">ĐÃ THANH TOÁN</span>
+                    </div>
+                </div>
+
+                <!-- Customer & Vehicle Info Grid -->
+                <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div>
+                        <p class="text-slate-400 mb-0.5">Khách hàng:</p>
+                        <p id="hd_KhachHang" class="font-bold text-slate-900 text-sm">Nguyễn Văn Anh</p>
+                        <p id="hd_Sdt" class="text-slate-600">SĐT: 0988 123 456</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 mb-0.5">Thông tin xe:</p>
+                        <p id="hd_BienSo" class="font-extrabold text-blue-600 text-sm">30A-123.45</p>
+                        <p id="hd_TenXe" class="text-slate-600">Toyota Camry 2.5Q</p>
+                    </div>
+                </div>
+
+                <!-- Table Breakdown -->
+                <div>
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b-2 border-slate-200 text-slate-500 font-bold uppercase">
+                                <th class="py-2">Hạng mục dịch vụ / Phụ tùng</th>
+                                <th class="py-2 text-center">SL</th>
+                                <th class="py-2 text-right">Đơn giá</th>
+                                <th class="py-2 text-right">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hd_ChiTietTable" class="divide-y divide-slate-100 text-slate-700">
+                            <tr>
+                                <td class="py-3 font-semibold">Bảo dưỡng định kỳ 40.000km + Thay dầu nhớt Mobil 5W30</td>
+                                <td class="py-3 text-center">1</td>
+                                <td class="py-3 text-right">1.500.000 đ</td>
+                                <td class="py-3 text-right font-bold">1.500.000 đ</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Total Summary -->
+                <div class="border-t border-slate-200 pt-4 space-y-2 text-xs">
+                    <div class="flex justify-between text-slate-500">
+                        <span>Tiền dịch vụ & phụ tùng:</span>
+                        <span id="hd_TienGoc" class="font-semibold text-slate-800">1.500.000 đ</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Thuế VAT (8%):</span>
+                        <span id="hd_VAT" class="font-semibold text-slate-800">120.000 đ</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2">
+                        <span>TỔNG TIỀN THANH TOÁN:</span>
+                        <span id="hd_TongTien" class="text-blue-600 text-lg">1.620.000 đ</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 pt-1">
+                        <span>Hình thức thanh toán:</span>
+                        <span id="hd_HinhThuc" class="font-bold text-slate-700">Chuyển khoản VietQR</span>
+                    </div>
+                </div>
+
+                <!-- Signatures -->
+                <div class="grid grid-cols-2 text-center text-xs pt-6 border-t border-slate-100">
+                    <div>
+                        <p class="font-bold text-slate-700">Khách Hàng</p>
+                        <p class="text-slate-400 italic text-[11px] mt-1">(Ký & ghi rõ họ tên)</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-700">Đại Diện Gara AutoCare Pro</p>
+                        <p class="text-slate-400 italic text-[11px] mt-1">(Thu ngân & Đóng dấu)</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Thống Kê & Quản Lý Hóa Đơn -->
+        <script src="/assets/theme-toggle.js"></script>
+</body>
+</html>
