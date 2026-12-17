@@ -244,20 +244,50 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
         }
 
         [HttpPost("phutung/import-xml")]
-        public async Task<IActionResult> ImportPhuTungXml(IFormFile? fileXml, [FromBody] string? rawXmlContent)
+        public async Task<IActionResult> ImportPhuTungXml()
         {
             string xmlContent = string.Empty;
 
-            if (fileXml != null && fileXml.Length > 0)
+            if (Request.HasFormContentType)
             {
-                using var reader = new StreamReader(fileXml.OpenReadStream(), Encoding.UTF8);
-                xmlContent = await reader.ReadToEndAsync();
-            }
-            else if (!string.IsNullOrWhiteSpace(rawXmlContent))
-            {
-                xmlContent = rawXmlContent;
+                var form = await Request.ReadFormAsync();
+                var fileXml = form.Files.GetFile("fileXml") ?? form.Files.FirstOrDefault();
+                if (fileXml != null && fileXml.Length > 0)
+                {
+                    using var reader = new StreamReader(fileXml.OpenReadStream(), Encoding.UTF8);
+                    xmlContent = await reader.ReadToEndAsync();
+                }
+                else if (form.TryGetValue("rawXmlContent", out var rawVal))
+                {
+                    xmlContent = rawVal.ToString();
+                }
             }
             else
+            {
+                using var reader = new StreamReader(Request.Body, Encoding.UTF8);
+                var bodyText = await reader.ReadToEndAsync();
+                if (!string.IsNullOrWhiteSpace(bodyText))
+                {
+                    var trimmed = bodyText.Trim();
+                    if (trimmed.StartsWith("\""))
+                    {
+                        try
+                        {
+                            xmlContent = System.Text.Json.JsonSerializer.Deserialize<string>(trimmed) ?? string.Empty;
+                        }
+                        catch
+                        {
+                            xmlContent = bodyText;
+                        }
+                    }
+                    else
+                    {
+                        xmlContent = bodyText;
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(xmlContent))
             {
                 return BadRequest(new { thanhCong = false, thongDiep = "Vui lòng chọn file XML hoặc gửi nội dung XML hợp lệ." });
             }
