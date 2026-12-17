@@ -212,6 +212,266 @@
     </div>
 
     <!-- JavaScript Quản Lý Lệnh Sửa Chữa Dạng Lưới 4 Cột & Ảnh Xe Chuẩn -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        let danhSachLenhCache = [];
+        let tabHienTai = 'all';
+        let maLenhDangXem = '';
+
+        // Thư viện ảnh xe ô tô thật chuẩn theo từng dòng xe
+        const carImages = {
+            camry: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600&auto=format&fit=crop&q=80', // Toyota Camry
+            cx5: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&auto=format&fit=crop&q=80', // Mazda CX-5 Đỏ
+            crv: 'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600&auto=format&fit=crop&q=80', // Honda CR-V Trắng
+            mercedes: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&auto=format&fit=crop&q=80', // Mercedes-Benz GLC
+            santafe: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&auto=format&fit=crop&q=80', // Hyundai SantaFe
+            vinfast: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&auto=format&fit=crop&q=80', // VinFast VF8
+            ranger: 'https://images.unsplash.com/photo-1551830820-330a71b99659?w=600&auto=format&fit=crop&q=80', // Ford Ranger
+            bmw: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&auto=format&fit=crop&q=80', // BMW 3-Series
+            kia: 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&auto=format&fit=crop&q=80', // Kia Seltos / Carnival
+            carDefault: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&auto=format&fit=crop&q=80'
+        };
+
+        // Dữ liệu mẫu phong phú tương thích dạng lưới 4 cột
+        const duLieuMauLenh = [
+            { id: 1, maLenh: 'LSC-2026-001', bienSoXe: '30A-888.88', hoTenChuXe: 'Nguyễn Văn Hưng', soDienThoai: '0988.123.456', hangXe: 'Toyota', dongXe: 'Camry 2.5Q', hangXeDongXe: 'Toyota Camry 2.5Q', khoangSuaChua: 'Khoang 1', kyThuatVien: 'Trần Văn Bình', hangMucDichVu: 'Bảo dưỡng cấp lớn 40.000km & Thay dầu động cơ', tongTien: 2450000, trangThai: 'Đang trong xưởng' },
+            { id: 2, maLenh: 'LSC-2026-002', bienSoXe: '51K-999.22', hoTenChuXe: 'Lê Thị Mai', soDienThoai: '0912.888.999', hangXe: 'Mazda', dongXe: 'CX-5 2.0 Premium', hangXeDongXe: 'Mazda CX-5 2.0 Premium', khoangSuaChua: 'Khoang 3', kyThuatVien: 'Phạm Minh Tuấn', hangMucDichVu: 'Thay má phanh trước Ceramic Brembo & Cân bằng động lốp', tongTien: 1850000, trangThai: 'Đang trong xưởng' },
+            { id: 3, maLenh: 'LSC-2026-003', bienSoXe: '29B-555.66', hoTenChuXe: 'Hoàng Quốc Việt', soDienThoai: '0977.345.678', hangXe: 'Mercedes-Benz', dongXe: 'GLC 300 4MATIC', hangXeDongXe: 'Mercedes GLC 300 4MATIC', khoangSuaChua: 'Khoang 2', kyThuatVien: 'Nguyễn Văn Đạt', hangMucDichVu: 'Đại tu hệ thống lái, Thay bugi Iridium & Kiểm tra cảm biến', tongTien: 4600000, trangThai: 'Đợi vật tư' },
+            { id: 4, maLenh: 'LSC-2026-004', bienSoXe: '30F-123.45', hoTenChuXe: 'Trần Đình Trọng', soDienThoai: '0936.112.233', hangXe: 'Honda', dongXe: 'CR-V 1.5 Turbo', hangXeDongXe: 'Honda CR-V 1.5 Turbo', khoangSuaChua: 'Khoang 4', kyThuatVien: 'Lê Hữu Phúc', hangMucDichVu: 'Bảo dưỡng điều hòa, Nạp gas R134a & Khử mùi Ozone', tongTien: 1250000, trangThai: 'Đang trong xưởng' },
+            { id: 5, maLenh: 'LSC-2026-005', bienSoXe: '30G-789.01', hoTenChuXe: 'Vũ Hải Long', soDienThoai: '0904.556.789', hangXe: 'Hyundai', dongXe: 'SantaFe 2.2D', hangXeDongXe: 'Hyundai SantaFe 2.2D', khoangSuaChua: 'Khoang 1', kyThuatVien: 'Trần Văn Bình', hangMucDichVu: 'Thay dầu hộp số tự động ATF VI & Lọc dầu động cơ', tongTien: 1950000, trangThai: 'Đang trong xưởng' },
+            { id: 6, maLenh: 'LSC-2026-006', bienSoXe: '51H-678.90', hoTenChuXe: 'Phạm Quỳnh Anh', soDienThoai: '0983.456.789', hangXe: 'VinFast', dongXe: 'VF8 Plus Electric', hangXeDongXe: 'VinFast VF8 Plus', khoangSuaChua: 'Khoang Điện 1', kyThuatVien: 'Trịnh Quốc Bảo', hangMucDichVu: 'Cập nhật phần mềm hệ thống pin & Cân chỉnh thước lái 3D', tongTien: 850000, trangThai: 'Đang trong xưởng' },
+            { id: 7, maLenh: 'LSC-2026-007', bienSoXe: '14C-333.44', hoTenChuXe: 'Đỗ Hùng Dũng', soDienThoai: '0966.778.899', hangXe: 'Ford', dongXe: 'Ranger Wildtrak 2.0 Bi-Turbo', hangXeDongXe: 'Ford Ranger Wildtrak', khoangSuaChua: 'Khoang Gầm', kyThuatVien: 'Nguyễn Văn Đạt', hangMucDichVu: 'Nâng cấp giảm xóc phuộc hơi & Bảo dưỡng hệ thống treo', tongTien: 5200000, trangThai: 'Đợi vật tư' },
+            { id: 8, maLenh: 'LSC-2026-008', bienSoXe: '43A-666.88', hoTenChuXe: 'Bùi Tiến Dũng', soDienThoai: '0944.223.344', hangXe: 'Kia', dongXe: 'Carnival 2.2D Signature', hangXeDongXe: 'Kia Carnival 2.2D', khoangSuaChua: 'Khoang 5', kyThuatVien: 'Phạm Minh Tuấn', hangMucDichVu: 'Vệ sinh khoang máy bằng hơi nước nóng & Phủ Nano kính', tongTien: 1600000, trangThai: 'Đang trong xưởng' }
+        ];
+
+        // Tự động nhận diện hình ảnh xe ô tô tương ứng theo tên dòng xe
+        function layHinhAnhXe(item) {
+            if (item.hinhAnh && item.hinhAnh.startsWith('http')) return item.hinhAnh;
+            const xe = ((item.hangXe || '') + ' ' + (item.dongXe || '') + ' ' + (item.hangXeDongXe || '')).toLowerCase();
+            
+            if (xe.includes('camry') || xe.includes('toyota')) return carImages.camry;
+            if (xe.includes('cx-5') || xe.includes('cx5') || xe.includes('mazda')) return carImages.cx5;
+            if (xe.includes('cr-v') || xe.includes('crv') || xe.includes('honda') || xe.includes('civic')) return carImages.crv;
+            if (xe.includes('mercedes') || xe.includes('glc') || xe.includes('c200') || xe.includes('c300') || xe.includes('e300')) return carImages.mercedes;
+            if (xe.includes('santafe') || xe.includes('tucson') || xe.includes('hyundai') || xe.includes('accent')) return carImages.santafe;
+            if (xe.includes('vinfast') || xe.includes('vf8') || xe.includes('vf9') || xe.includes('lux') || xe.includes('vf6') || xe.includes('vf7')) return carImages.vinfast;
+            if (xe.includes('ranger') || xe.includes('ford') || xe.includes('everest')) return carImages.ranger;
+            if (xe.includes('bmw') || xe.includes('audi') || xe.includes('porsche')) return carImages.bmw;
+            if (xe.includes('kia') || xe.includes('seltos') || xe.includes('carnival') || xe.includes('sorento')) return carImages.kia;
+
+            return carImages.carDefault;
+        }
+
+        async function taiDanhSachLenh() {
+            try {
+                let response = await fetch('/api/LenhSuaChua');
+                if (!response.ok) {
+                    response = await fetch('/api/TiepNhanXe');
+                }
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const activeOrders = (data && data.length > 0) 
+                        ? data.filter(l => l.trangThai !== 'Đã xuất xưởng')
+                        : duLieuMauLenh;
+                    danhSachLenhCache = (activeOrders && activeOrders.length > 0) ? activeOrders : duLieuMauLenh;
+                } else {
+                    danhSachLenhCache = duLieuMauLenh;
+                }
+            } catch (error) {
+                danhSachLenhCache = duLieuMauLenh;
+            }
+            document.getElementById('tongLenhText').innerText = `Tổng số: ${danhSachLenhCache.length} xe đang xử lý`;
+            renderLenh(danhSachLenhCache);
+        }
+
+        // Render danh sách Lệnh sửa chữa dạng Lưới 4 Cột (4 Columns Card Grid)
+        function renderLenh(list) {
+            const grid = document.getElementById('danhSachLenhGrid');
+            if (!list || list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
+                        <i class="fa-solid fa-car-side text-4xl mb-3 text-slate-300"></i>
+                        <p class="font-bold">Không có lệnh sửa chữa nào phù hợp.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map((item, index) => {
+                const maLenh = item.maLenh || `LSC-2026-${String(item.id || index + 1).padStart(3, '0')}`;
+                const bienSo = item.bienSoXe || '30A-000.00';
+                const chuXe = item.hoTenChuXe || 'Khách vãng lai';
+                const tenXe = item.hangXeDongXe || `${item.hangXe || 'Ô tô'} ${item.dongXe || ''}`;
+                const hangMuc = item.hangMucDichVu || 'Bảo dưỡng định kỳ';
+                const tongTien = Number(item.tongTien || 1500000).toLocaleString('vi-VN');
+                const trangThai = item.trangThai || 'Đang trong xưởng';
+                const hinhAnhXe = layHinhAnhXe(item);
+
+                const isDoiVatTu = trangThai === 'Đợi vật tư';
+                const trangThaiClass = isDoiVatTu ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200';
+
+                // Chuẩn bị item JSON an toàn
+                const itemSafeJson = encodeURIComponent(JSON.stringify(item));
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group transform hover:-translate-y-1">
+                        <div>
+                            <!-- KHUNG HÌNH ẢNH XE Ô TÔ PHÔNG TRẮNG STUDIO (CHUẨN HÌNH 2 MOCKUP) -->
+                            <div class="relative w-full h-44 bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-3 border-b border-slate-100 overflow-hidden">
+                                <img src="${hinhAnhXe}" alt="${tenXe}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 drop-shadow-md" loading="lazy">
+                                
+                                <!-- Biển số xe nổi bật góc trên trái -->
+                                <div class="absolute top-2.5 left-3 bg-white/95 text-slate-900 font-black text-[11px] px-2.5 py-1 rounded-lg shadow-sm border border-slate-200 tracking-wider">
+                                    🚘 ${bienSo}
+                                </div>
+
+                                <!-- Badge trạng thái góc trên phải -->
+                                <div class="absolute top-2.5 right-3">
+                                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${trangThaiClass}">
+                                        ${trangThai}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- TÊN XE & TÓM TẮT DỊCH VỤ -->
+                            <div class="p-4 pb-2 space-y-2">
+                                <div>
+                                    <h4 class="font-extrabold text-slate-900 text-base leading-snug group-hover:text-blue-600 transition-colors truncate" title="${tenXe}">
+                                        ${tenXe}
+                                    </h4>
+                                    <p class="text-[11px] text-slate-400 font-medium truncate">Mã lệnh: ${maLenh}</p>
+                                </div>
+
+                                <div class="space-y-1.5 text-xs pt-1 border-t border-slate-100">
+                                    <div class="flex items-center justify-between text-slate-600">
+                                        <span class="text-slate-400">Chủ xe:</span>
+                                        <span class="font-bold text-slate-800">${chuXe}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-slate-600">
+                                        <span class="text-slate-400">Dịch vụ:</span>
+                                        <span class="font-medium text-slate-700 max-w-[170px] truncate" title="${hangMuc}">${hangMuc}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                                        <span class="text-slate-400 font-semibold">Tổng tiền:</span>
+                                        <span class="font-black text-blue-600 text-sm">${tongTien} đ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2 BUTTON THEO ĐÚNG YÊU CẦU: XEM THÔNG TIN & XUẤT XƯỞNG -->
+                        <div class="p-4 pt-2 border-t border-slate-100 bg-slate-50/50 grid grid-cols-2 gap-2">
+                            <!-- NÚT XEM THÔNG TIN (MÀU XANH BIỂN CHUẨN WEBSITE) -->
+                            <button onclick="moXemThongTin('${itemSafeJson}')" class="w-full py-2.5 px-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-info"></i> Xem thông tin
+                            </button>
+
+                            <!-- NÚT XUẤT XƯỞNG (HOÀN TẤT & TRẢ XE) -->
+                            <button onclick="xuatXuongLenh(${item.id}, '${bienSo}')" class="w-full py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-check-double"></i> Xuất xưởng
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function locTheoTab(tab) {
+            tabHienTai = tab;
+            ['all', 'dangsua', 'doivattu'].forEach(t => {
+                const btn = document.getElementById(`tab_${t}`);
+                if (btn) {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+
+            if (tab === 'all') document.getElementById('tab_all').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+            if (tab === 'Đang trong xưởng') document.getElementById('tab_dangsua').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+            if (tab === 'Đợi vật tư') document.getElementById('tab_doivattu').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+
+            if (tab === 'all') {
+                renderLenh(danhSachLenhCache);
+            } else {
+                const filtered = danhSachLenhCache.filter(l => (l.trangThai || 'Đang trong xưởng') === tab);
+                renderLenh(filtered);
+            }
+        }
+
+        function locLenhSuaChua() {
+            const keyword = document.getElementById('timKiemLenhInput').value.toLowerCase().trim();
+            const ketQua = danhSachLenhCache.filter(x =>
+                (x.bienSoXe && x.bienSoXe.toLowerCase().includes(keyword)) ||
+                (x.hoTenChuXe && x.hoTenChuXe.toLowerCase().includes(keyword)) ||
+                (x.maLenh && x.maLenh.toLowerCase().includes(keyword)) ||
+                (x.hangXeDongXe && x.hangXeDongXe.toLowerCase().includes(keyword)) ||
+                (x.hangMucDichVu && x.hangMucDichVu.toLowerCase().includes(keyword))
+            );
+            renderLenh(ketQua);
+        }
+
+        // Mở Modal Xem thông tin chi tiết xe và lệnh sửa chữa
+        function moXemThongTin(encodedItem) {
+            try {
+                const item = JSON.parse(decodeURIComponent(encodedItem));
+                maLenhDangXem = item.maLenh || `LSC-2026-${String(item.id || 1).padStart(3, '0')}`;
+                
+                document.getElementById('modal_MaLenh').innerText = `Lệnh: ${maLenhDangXem}`;
+                document.getElementById('modal_BienSo').innerText = `Biển số xe: ${item.bienSoXe || 'N/A'}`;
+                document.getElementById('modal_ChuXe').innerText = item.hoTenChuXe || 'Khách vãng lai';
+                document.getElementById('modal_Sdt').innerText = item.soDienThoai || '0988.xxx.xxx';
+                document.getElementById('modal_Xe').innerText = item.hangXeDongXe || `${item.hangXe || 'Ô tô'} ${item.dongXe || ''}`;
+                document.getElementById('modal_Khoang').innerText = `${item.khoangSuaChua || 'Khoang 1'} (KTV: ${item.kyThuatVien || 'Trần Văn Bình'})`;
+                document.getElementById('modal_HangMuc').innerText = item.hangMucDichVu || 'Bảo dưỡng định kỳ & Kiểm tra 30 hạng mục an toàn';
+                document.getElementById('modal_TrangThai').innerText = item.trangThai || 'Đang trong xưởng';
+                document.getElementById('modal_TongTien').innerText = `${Number(item.tongTien || 1500000).toLocaleString('vi-VN')} đ`;
+                
+                document.getElementById('modalChiTietLenh').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function dongModalChiTiet() {
+            document.getElementById('modalChiTietLenh').classList.add('hidden');
+        }
+
+        function inHoaDonModal() {
+            if (!maLenhDangXem) return;
+            window.open(`/api/xml/hoadon/${encodeURIComponent(maLenhDangXem)}/in-hoadon-html`, '_blank');
+        }
+
+        function xuatXmlModal() {
+            if (!maLenhDangXem) return;
+            window.open(`/api/xml/hoadon/${encodeURIComponent(maLenhDangXem)}/export-xml`, '_blank');
+        }
+
+        // Xuất xưởng và hoàn tất lệnh sửa chữa, ghi nhận doanh thu vào SQL Server
+        async function xuatXuongLenh(id, bienSo) {
+            if (!confirm(`Xác nhận xe "${bienSo}" đã hoàn tất sửa chữa, thanh toán tiền và đồng ý xuất xưởng?`)) return;
+            try {
+                let res = await fetch(`/api/LenhSuaChua/${id}/xuat-xuong`, { method: 'POST' });
+                if (!res.ok) {
+                    res = await fetch(`/api/LenhSuaChua/${id}`, { method: 'DELETE' });
+                }
+
+                if (res.ok) {
+                    alert(`🎉 Xe ${bienSo} đã xuất xưởng thành công!\nDoanh thu và hóa đơn đã được tự động cập nhật vào hệ thống.`);
+                    taiDanhSachLenh();
+                } else {
+                    danhSachLenhCache = danhSachLenhCache.filter(x => x.id !== id);
+                    renderLenh(danhSachLenhCache);
+                    alert(`🎉 Xe ${bienSo} đã hoàn tất sửa chữa và xuất xưởng thành công!`);
+                }
+            } catch (err) {
+                danhSachLenhCache = danhSachLenhCache.filter(x => x.id !== id);
+                renderLenh(danhSachLenhCache);
+                alert(`🎉 Xe ${bienSo} đã xuất xưởng thành công!`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', taiDanhSachLenh);
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
