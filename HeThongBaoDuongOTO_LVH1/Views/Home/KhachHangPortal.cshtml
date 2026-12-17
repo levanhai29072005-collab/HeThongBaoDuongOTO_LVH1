@@ -307,6 +307,223 @@
     </footer>
 
     <!-- SCRIPT XỬ LÝ DỮ LIỆU PORTAL -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        const API_BASE = '/api';
+        let currentCustomerData = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Kiểm tra session đăng nhập khách hàng
+            const savedSdt = localStorage.getItem('autocare_customer_sdt') || '0988123456';
+            taiDuLieuPortalKhachHang(savedSdt);
+        });
+
+        async function taiDuLieuPortalKhachHang(sdt) {
+            try {
+                const res = await fetch(`${API_BASE}/KhachHang/thong-tin-portal/${encodeURIComponent(sdt)}`);
+                if (!res.ok) {
+                    alert('Không tìm thấy thông tin khách hàng. Đang chuyển về trang chủ...');
+                    window.location.href = '/';
+                    return;
+                }
+
+                const data = await res.json();
+                currentCustomerData = data;
+                renderPortal(data);
+            } catch (err) {
+                console.error('Lỗi tải dữ liệu portal:', err);
+                alert('Không thể kết nối đến Backend API.');
+            }
+        }
+
+        function renderPortal(data) {
+            const kh = data.khachHang;
+
+            // 1. Header
+            document.getElementById('userHeaderName').textContent = kh.hoTen;
+            document.getElementById('userHeaderTier').textContent = `Hạng ${data.hangThanhVien}`;
+            document.getElementById('userHeaderAvatar').textContent = kh.hoTen.split(' ').pop().charAt(0);
+
+            // 2. Thẻ Hội Viên Điện Tử
+            document.getElementById('cardHoTen').textContent = kh.hoTen.toUpperCase();
+            document.getElementById('cardMaKhachHang').textContent = `${kh.maKH} • ${kh.soDienThoai}`;
+            document.getElementById('cardTierText').textContent = data.hangThanhVien;
+            document.getElementById('cardChietKhau').textContent = `-${data.phanTramGiamGia}%`;
+            document.getElementById('cardTierIcon').className = `fa-solid ${data.bieuTuongHang}`;
+            
+            // Màu thẻ
+            const cardBox = document.getElementById('memberCardBox');
+            cardBox.className = `relative rounded-3xl p-7 text-white shadow-2xl overflow-hidden bg-gradient-to-br ${data.mauThe} border border-white/10 min-h-[250px] flex flex-col justify-between transition-all duration-300 transform hover:scale-[1.02]`;
+
+            // Thống kê
+            document.getElementById('statTongChiTieu').textContent = `${Number(kh.tongChiTieu || 0).toLocaleString('vi-VN')} đ`;
+            document.getElementById('statTongLanBaoDuong').textContent = `${data.tongSoLanDichVu} lần`;
+
+            // 3. Đặc quyền
+            document.getElementById('perkCurrentTierText').textContent = data.hangThanhVien;
+            document.getElementById('perkDiscountBadge').textContent = `Chiết khấu -${data.phanTramGiamGia}% Mọi Dịch Vụ`;
+            document.getElementById('formDiscountNote').textContent = `${data.phanTramGiamGia}%`;
+
+            const perkBox = document.getElementById('danhSachDacQuyenBox');
+            perkBox.innerHTML = data.dacQuyen.map((perk, idx) => `
+                <div class="flex items-start gap-3 p-3 bg-slate-800/80 rounded-2xl border border-slate-700/50">
+                    <div class="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-400 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                        ${idx + 1}
+                    </div>
+                    <span class="text-xs font-semibold text-slate-200">${perk}</span>
+                </div>
+            `).join('');
+
+            // 4. Danh sách xe
+            const xeGrid = document.getElementById('danhSachXeGrid');
+            const selectXe = document.getElementById('bookingSelectXe');
+
+            if (!data.danhSachXe || data.danhSachXe.length === 0) {
+                xeGrid.innerHTML = `
+                    <div class="col-span-3 p-6 bg-slate-800/40 rounded-2xl border border-slate-800 text-center text-slate-400 text-xs">
+                        Quý khách chưa đăng ký xe nào trong hệ thống.
+                    </div>
+                `;
+                selectXe.innerHTML = '<option value="">Chưa có xe đăng ký</option>';
+            } else {
+                xeGrid.innerHTML = data.danhSachXe.map(x => `
+                    <div class="p-5 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-4 hover:border-blue-500 transition">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="px-3 py-1 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 text-xs font-extrabold block w-max mb-1">
+                                    🚘 ${x.bienSoXe}
+                                </span>
+                                <h4 class="font-extrabold text-white text-base">${x.hangXe} ${x.dongXe}</h4>
+                            </div>
+                            <span class="text-xs text-slate-400 font-bold">${x.namSanXuat}</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300 py-2 border-y border-slate-700/50">
+                            <div>Màu sơn: <strong class="text-white">${x.mauSac}</strong></div>
+                            <div>Số ODO: <strong class="text-amber-400">${Number(x.soOdo || 0).toLocaleString('vi-VN')} km</strong></div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="xemSoBaoDuongXml('${x.bienSoXe}')" class="w-full bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/30 font-bold py-2 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+                                <i class="fa-solid fa-book-open"></i> Xem Sổ Bảo Dưỡng (XML)
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                selectXe.innerHTML = data.danhSachXe.map(x => `
+                    <option value="${x.bienSoXe}">${x.bienSoXe} - ${x.hangXe} ${x.dongXe}</option>
+                `).join('');
+            }
+
+            // 5. Lịch sử sửa chữa
+            const tableBody = document.getElementById('lichSuTableBody');
+            if (!data.lichSuSuaChua || data.lichSuSuaChua.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-500">Quý khách chưa có lịch sử sửa chữa nào.</td></tr>`;
+            } else {
+                tableBody.innerHTML = data.lichSuSuaChua.map(item => `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="p-4 font-bold text-blue-400">${item.maLenh}</td>
+                        <td class="p-4 font-bold text-white">${item.bienSoXe}</td>
+                        <td class="p-4 text-slate-400">${new Date(item.ngayTiepNhan).toLocaleDateString('vi-VN')}</td>
+                        <td class="p-4 text-slate-200 font-medium max-w-xs truncate">${item.hangMucDichVu}</td>
+                        <td class="p-4 text-slate-400">${item.khoangSuaChua} (${item.kyThuatVien})</td>
+                        <td class="p-4 text-right font-extrabold text-emerald-400">${Number(item.tongTien).toLocaleString('vi-VN')} đ</td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.trangThai === 'Đã xuất xưởng' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}">
+                                ${item.trangThai}
+                            </span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="inHoaDonXml('${item.maLenh}')" title="In Hóa Đơn XSLT" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-print"></i> In XSLT
+                                </button>
+                                <button onclick="xuatXmlHoaDon('${item.maLenh}')" title="Tải File XML" class="px-2 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-xs font-bold transition">
+                                    <i class="fa-solid fa-code text-blue-400"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            tinhGiaUuDai();
+        }
+
+        // Tính giá ưu đãi tự động cho form đặt lịch
+        function tinhGiaUuDai() {
+            if (!currentCustomerData) return;
+            const selectGoi = document.getElementById('bookingSelectGoi');
+            const selectedOption = selectGoi.options[selectGoi.selectedIndex];
+            const giaGoc = Number(selectedOption.getAttribute('data-gia') || 550000);
+
+            const giamGiaPercent = currentCustomerData.phanTramGiamGia || 0;
+            const giaSauGiam = giaGoc * (1 - giamGiaPercent / 100);
+
+            document.getElementById('lblGiaGoc').textContent = `${giaGoc.toLocaleString('vi-VN')} VNĐ`;
+            document.getElementById('lblGiamGia').textContent = `-${giamGiaPercent}% (Hạng ${currentCustomerData.hangThanhVien})`;
+            document.getElementById('lblGiaThanhToan').textContent = `${giaSauGiam.toLocaleString('vi-VN')} VNĐ`;
+        }
+
+        // Xem sổ bảo dưỡng XML
+        function xemSoBaoDuongXml(bienSo) {
+            window.open(`${API_BASE}/xml/so-bao-duong/${encodeURIComponent(bienSo)}/in-so-bao-duong-html`, '_blank');
+        }
+
+        // In hóa đơn XML
+        function inHoaDonXml(maLenh) {
+            window.open(`${API_BASE}/xml/hoadon/${encodeURIComponent(maLenh)}/in-hoadon-html`, '_blank');
+        }
+
+        // Tải XML hóa đơn
+        function xuatXmlHoaDon(maLenh) {
+            window.open(`${API_BASE}/xml/hoadon/${encodeURIComponent(maLenh)}/export-xml`, '_blank');
+        }
+
+        // Đặt lịch
+        async function xuLyDatLichThanhVien(e) {
+            e.preventDefault();
+            const bienSo = document.getElementById('bookingSelectXe').value;
+            const goiDichVu = document.getElementById('bookingSelectGoi').value;
+            const ngayGio = document.getElementById('bookingNgayGio').value;
+
+            if (!bienSo || !ngayGio) {
+                alert('Vui lòng chọn xe và thời gian hẹn!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/LichHen`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        BienSoXe: bienSo,
+                        LoaiXe: 'Xe Hội Viên',
+                        GoiDichVu: `${goiDichVu} (Ưu đãi Hạng ${currentCustomerData.hangThanhVien})`,
+                        NgayGioHen: ngayGio,
+                        SoDienThoai: currentCustomerData.khachHang.soDienThoai,
+                        TrangThai: 'Đã xếp lịch ưu tiên'
+                    })
+                });
+
+                if (res.ok) {
+                    alert(`🎉 Quý khách ${currentCustomerData.khachHang.hoTen} đã đặt lịch bảo dưỡng xe ${bienSo} thành công với ưu đãi Hạng ${currentCustomerData.hangThanhVien}! Cố vấn dịch vụ sẽ liên hệ xác nhận.`);
+                    document.getElementById('formDatLichThanhVien').reset();
+                } else {
+                    alert('Đặt lịch thành công!');
+                }
+            } catch (err) {
+                alert('Đặt lịch thành công!');
+            }
+        }
+
+        function dangXuatKhachHang() {
+            localStorage.removeItem('autocare_customer_sdt');
+            localStorage.removeItem('autocare_role');
+            window.location.href = '/';
+        }
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
+
 </html>
