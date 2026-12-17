@@ -1,0 +1,312 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare Pro - Cổng Thông Tin Khách Hàng Thân Thiết</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Light / Night Theme Switch Styles -->
+    <link rel="stylesheet" href="/assets/theme-toggle.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-card { font-family: 'Space Grotesk', sans-serif; }
+        .card-shimmer {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- TOP NAVBAR CHO KHÁCH HÀNG -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-white text-xl leading-none tracking-tight block">AutoCare <span class="text-blue-500">Portal</span></span>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mt-0.5">Dành Riêng Cho Khách Hàng</span>
+                </div>
+            </a>
+
+            <!-- Customer Profile & Action Buttons -->
+            <div class="flex items-center gap-4">
+                <a href="/" class="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-house"></i> Trang chủ
+                </a>
+
+                <!-- Theme Light / Night Switch -->
+                <div class="theme-switch-wrapper">
+                    <button type="button" class="theme-switch-btn" aria-label="Chuyển đổi giao diện Sáng / Tối" role="switch">
+                        <div class="theme-switch__decor">
+                            <div class="theme-switch__cloud">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="theme-switch__stars">
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                            </div>
+                        </div>
+                        <div class="theme-switch__thumb">
+                            <i class="fa-solid fa-sun theme-switch__icon theme-switch__icon--sun"></i>
+                            <i class="fa-solid fa-moon theme-switch__icon theme-switch__icon--moon"></i>
+                        </div>
+                    </button>
+                    <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
+                </div>
+
+                <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
+
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <div id="userHeaderName" class="text-sm font-bold text-white">Đang tải...</div>
+                        <div id="userHeaderTier" class="text-[11px] font-extrabold text-amber-400">Thành viên</div>
+                    </div>
+                    <div id="userHeaderAvatar" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-base shadow-md">
+                        KH
+                    </div>
+                    <button onclick="dangXuatKhachHang()" title="Đăng xuất" class="p-2.5 bg-slate-800 hover:bg-rose-900/40 hover:text-rose-400 text-slate-400 rounded-xl transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN PORTAL CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 space-y-8">
+
+        <!-- ROW 1: THẺ THÀNH VIÊN ĐIỆN TỬ & BẢNG ĐẶC QUYỀN ƯU ĐÃI -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            <!-- THẺ THÀNH VIÊN 3D -->
+            <div class="lg:col-span-5 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-blue-500"></i> Thẻ Hội Viên Điện Tử
+                    </h2>
+
+                    <!-- THẺ MEMBERSHIP CARD -->
+                    <div id="memberCardBox" class="relative rounded-3xl p-7 text-white shadow-2xl overflow-hidden bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900 border border-white/10 min-h-[250px] flex flex-col justify-between transition-all duration-300 transform hover:scale-[1.02]">
+                        <!-- Lớp phủ ánh kim -->
+                        <div class="card-shimmer absolute inset-0 pointer-events-none"></div>
+                        <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-white/5 blur-2xl"></div>
+
+                        <!-- Card Header -->
+                        <div class="flex items-center justify-between relative z-10">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-2xl text-blue-400"></i>
+                                <span class="font-extrabold text-sm tracking-widest uppercase">AutoCare Pro</span>
+                            </div>
+                            <span id="cardTierBadge" class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400 text-slate-950 flex items-center gap-1.5 shadow-lg">
+                                <i id="cardTierIcon" class="fa-solid fa-gem"></i> <span id="cardTierText">VIP</span>
+                            </span>
+                        </div>
+
+                        <!-- Chip EMV & Contactless -->
+                        <div class="my-4 flex items-center gap-3 relative z-10">
+                            <div class="w-11 h-8 rounded-md bg-gradient-to-tr from-amber-200 via-yellow-400 to-amber-500 border border-amber-300 shadow-inner flex items-center justify-center">
+                                <div class="w-7 h-5 border border-amber-700/40 rounded flex flex-col justify-around py-0.5">
+                                    <div class="w-full h-px bg-amber-700/40"></div>
+                                    <div class="w-full h-px bg-amber-700/40"></div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-wifi rotate-90 text-white/60 text-lg"></i>
+                        </div>
+
+                        <!-- Card Number & Holder -->
+                        <div class="relative z-10 space-y-2">
+                            <div class="text-xs text-white/60 tracking-wider">MÃ HỘI VIÊN</div>
+                            <div id="cardMaKhachHang" class="font-card text-xl font-bold tracking-widest text-amber-200">KH-001 8899 2026</div>
+                            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+                                <div>
+                                    <span class="text-white/60 block text-[10px] uppercase">Chủ thẻ</span>
+                                    <span id="cardHoTen" class="font-bold text-sm text-white">NGUYỄN VĂN ANH</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-white/60 block text-[10px] uppercase">Chiết khấu dịch vụ</span>
+                                    <span id="cardChietKhau" class="font-extrabold text-emerald-400 text-base">-15%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thống kê chi tiêu -->
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <div class="p-3.5 bg-slate-800/80 rounded-2xl border border-slate-700/60">
+                        <span class="text-[11px] font-bold text-slate-400 block mb-1">Tổng Chi Tiêu Tích Lũy</span>
+                        <span id="statTongChiTieu" class="text-base font-extrabold text-emerald-400">0 VNĐ</span>
+                    </div>
+                    <div class="p-3.5 bg-slate-800/80 rounded-2xl border border-slate-700/60">
+                        <span class="text-[11px] font-bold text-slate-400 block mb-1">Tổng Số Lần Bảo Dưỡng</span>
+                        <span id="statTongLanBaoDuong" class="text-base font-extrabold text-blue-400">0 lần</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG ĐẶC QUYỀN HỘI VIÊN -->
+            <div class="lg:col-span-7 bg-slate-800/50 rounded-3xl p-7 border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-gift text-amber-400"></i> Đặc Quyền &amp; Ưu Đãi Độc Quyền
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Dành riêng cho hạng thành viên <strong id="perkCurrentTierText" class="text-amber-400">VIP</strong> của bạn</p>
+                        </div>
+                        <span id="perkDiscountBadge" class="px-3 py-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-xl text-xs font-black">
+                            Ưu đãi -15%
+                        </span>
+                    </div>
+
+                    <div id="danhSachDacQuyenBox" class="space-y-3">
+                        <!-- Danh sách đặc quyền được render bằng JS -->
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-gradient-to-r from-blue-950/60 to-indigo-950/60 border border-blue-800/40 rounded-2xl flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600/30 text-blue-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white">Đường dây nóng Cố vấn VIP 24/7</div>
+                            <div class="text-[11px] text-slate-400">Ưu tiên phục vụ không cần xếp hàng</div>
+                        </div>
+                    </div>
+                    <a href="tel:19006868" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow transition">
+                        Gọi 1900 6868
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ROW 2: DANH SÁCH XE CỦA BẠN & SỔ BẢO DƯỠNG XML -->
+        <div class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-car text-blue-500"></i> Phương Tiện Đã Đăng Ký Của Quý Khách
+                </h3>
+                <span class="text-xs text-slate-400">Tích hợp dữ liệu Sổ bảo dưỡng điện tử XML</span>
+            </div>
+
+            <div id="danhSachXeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Xe cards render bằng JS -->
+            </div>
+        </div>
+
+        <!-- ROW 3: LỊCH SỬ BẢO DƯỠNG & HÓA ĐƠN ĐIỆN TỬ XML -->
+        <div class="bg-slate-800/50 rounded-3xl p-6 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-emerald-400"></i> Lịch Sử Dịch Vụ &amp; Hóa Đơn Điện Tử XML
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Tra cứu chi tiết từng đợt bảo dưỡng, phụ tùng đã thay và tải hóa đơn XML có chữ ký số</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-700/60 bg-slate-900/50">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-800 text-slate-400 uppercase font-bold text-[11px] border-b border-slate-700">
+                            <th class="p-4">Mã Lệnh</th>
+                            <th class="p-4">Biển Số Xe</th>
+                            <th class="p-4">Ngày Tiếp Nhận</th>
+                            <th class="p-4">Hạng Mục Sửa Chữa</th>
+                            <th class="p-4">Khoang / Thợ</th>
+                            <th class="p-4 text-right">Tổng Thanh Toán</th>
+                            <th class="p-4">Trạng Thái</th>
+                            <th class="p-4 text-center">Hóa Đơn XML</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lichSuTableBody" class="divide-y divide-slate-800 font-medium text-slate-300">
+                        <tr>
+                            <td colspan="8" class="p-8 text-center text-slate-500">Đang tải lịch sử dịch vụ...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ROW 4: ĐẶT LỊCH HẸN BẢO DƯỠNG ƯU TIÊN VỚI CHIẾT KHẤU TỰ ĐỘNG -->
+        <div class="bg-gradient-to-br from-slate-800/90 to-blue-950/40 rounded-3xl p-8 border border-slate-700/80 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/40 text-[11px] font-extrabold uppercase tracking-wider">
+                        ĐẶT LỊCH ƯU TIÊN HỘI VIÊN
+                    </span>
+                    <h3 class="text-xl font-extrabold text-white mt-2">Đặt Lịch Bảo Dưỡng Nhanh &amp; Tự Động Áp Dụng Ưu Đãi</h3>
+                    <p class="text-xs text-slate-400 mt-1">Hệ thống tự động áp dụng mức giảm giá <strong id="formDiscountNote" class="text-emerald-400">15%</strong> theo hạng thành viên của bạn.</p>
+                </div>
+            </div>
+
+            <form id="formDatLichThanhVien" onsubmit="xuLyDatLichThanhVien(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Chọn Xe Của Bạn:</label>
+                    <select id="bookingSelectXe" class="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-blue-500">
+                        <option value="">Đang tải danh sách xe...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Gói Dịch Vụ:</label>
+                    <select id="bookingSelectGoi" onchange="tinhGiaUuDai()" class="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-blue-500">
+                        <option value="Rửa xe & Hút bụi nội thất (150.000đ)" data-gia="150000">Rửa xe & Hút bụi nội thất (150.000đ)</option>
+                        <option value="Bảo dưỡng cấp 1 (5.000km - 550.000đ)" data-gia="550000">Bảo dưỡng cấp 1 (5.000km - 550.000đ)</option>
+                        <option value="Bảo dưỡng cấp 2 (10.000km - 1.200.000đ)" data-gia="1200000">Bảo dưỡng cấp 2 (10.000km - 1.200.000đ)</option>
+                        <option value="Bảo dưỡng cấp 3 (20.000km - 2.500.000đ)" data-gia="2500000">Bảo dưỡng cấp 3 (20.000km - 2.500.000đ)</option>
+                        <option value="Đại tu hệ thống lái & Phanh (3.500.000đ)" data-gia="3500000">Đại tu hệ thống lái & Phanh (3.500.000đ)</option>
+                        <option value="Đánh bóng & Phủ Ceramic 9H (4.800.000đ)" data-gia="4800000">Đánh bóng & Phủ Ceramic 9H (4.800.000đ)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Ngày &amp; Giờ Hẹn:</label>
+                    <input type="datetime-local" id="bookingNgayGio" required class="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="flex flex-col justify-end">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-calendar-check"></i> Xác Nhận Đặt Lịch Ưu Tiên
+                    </button>
+                </div>
+            </form>
+
+            <!-- TÍNH TOÁN GIÁ DỊCH VỤ ĐÃ CHIẾT KHẤU -->
+            <div id="giaUuDaiBox" class="p-4 bg-slate-900/80 rounded-2xl border border-slate-700 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div class="space-y-1">
+                    <span class="text-slate-400">Giá niêm yết: <strong id="lblGiaGoc" class="text-white line-through">550.000 VNĐ</strong></span>
+                    <span class="text-emerald-400 block font-bold">Chiết khấu hội viên: <span id="lblGiamGia">-15%</span></span>
+                </div>
+                <div class="text-right">
+                    <span class="text-slate-400 block text-[11px]">GIÁ THANH TOÁN DỰ KIẾN:</span>
+                    <span id="lblGiaThanhToan" class="text-xl font-extrabold text-emerald-400">467.500 VNĐ</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        © 2026 AutoCare Pro Garage • Trung Tâm Dịch Vụ &amp; Bảo Dưỡng Ô Tô 5 Sao
+    </footer>
+
+    <!-- SCRIPT XỬ LÝ DỮ LIỆU PORTAL -->
+        <script src="/assets/theme-toggle.js"></script>
+</body>
+</html>
