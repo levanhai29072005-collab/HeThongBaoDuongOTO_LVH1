@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://autocarepro.vn/xml/phutung"
+           xmlns="http://autocarepro.vn/xml/phutung"
+           elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>
+      Schema định nghĩa cấu trúc dữ liệu XML cho Kho Phụ Tùng &amp; Vật Tư Gara AutoCare Pro.
+      Bao gồm ràng buộc về kiểu dữ liệu, định dạng mã SKU, số lượng tồn và đơn giá không âm.
+    </xs:documentation>
+  </xs:annotation>
+
+  <!-- Định nghĩa kiểu Mã SKU (phải có từ 3 đến 50 ký tự, gồm chữ cái, số, gạch nối) -->
+  <xs:simpleType name="MaSKUType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="3"/>
+      <xs:maxLength value="50"/>
+      <xs:pattern value="[A-Za-z0-9\-_]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Định nghĩa kiểu Số tiền (phải lớn hơn hoặc bằng 0) -->
+  <xs:simpleType name="SoTienType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Định nghĩa kiểu Số lượng (phải lớn hơn hoặc bằng 0) -->
+  <xs:simpleType name="SoLuongType">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Phần tử gốc DanhSachPhuTung -->
+  <xs:element name="DanhSachPhuTung">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="PhuTung" maxOccurs="unbounded" minOccurs="1">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaSKU" type="MaSKUType"/>
+              <xs:element name="TenPhuTung" type="xs:string"/>
+              <xs:element name="DanhMuc" type="xs:string"/>
+              <xs:element name="NhaSanXuat" type="xs:string"/>
+              <xs:element name="TonKho" type="SoLuongType"/>
+              <xs:element name="TonKhoToiThieu" type="SoLuongType" minOccurs="0" default="5"/>
+              <xs:element name="DonGiaNhap" type="SoTienType"/>
+              <xs:element name="DonGiaBan" type="SoTienType"/>
+              <xs:element name="DonViTinh" type="xs:string"/>
+              <xs:element name="TrangThai" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="NgayTao" type="xs:dateTime" use="optional"/>
+      <xs:attribute name="NguoiLap" type="xs:string" use="optional"/>
+      <xs:attribute name="Gara" type="xs:string" use="optional" default="AutoCare Pro"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
