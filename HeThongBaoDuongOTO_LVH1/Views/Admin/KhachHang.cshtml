@@ -1,0 +1,226 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare Pro - Quản Lý Khách Hàng & Hồ Sơ Xe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Light / Night Theme Switch Styles -->
+    <link rel="stylesheet" href="/assets/theme-toggle.css">
+    <style> body { font-family: 'Plus Jakarta Sans', sans-serif; } </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR MENU TRÁI -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between flex-shrink-0">
+        <div>
+            <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white text-lg leading-tight">AutoCare Pro</h1>
+                    <p class="text-xs text-slate-400">Quản lý gara ô tô</p>
+                </div>
+            </div>
+
+            <!-- Menu Links (7 Mục Quản Trị Hệ Thống) -->
+            <nav class="p-3 space-y-1 text-slate-300">
+                <a href="/Admin/TongQuan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-shapes w-5 text-slate-400"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="/Admin/TiepNhan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-car-side w-5 text-slate-400"></i>
+                    <span>Tiếp nhận xe</span>
+                </a>
+                <a href="/Admin/LenhSuaChua" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-clipboard-list w-5 text-slate-400"></i>
+                    <span>Lệnh sửa chữa</span>
+                </a>
+                <a href="/Admin/LichHen" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-calendar-days w-5 text-slate-400"></i>
+                    <span>Lịch hẹn</span>
+                </a>
+                <a href="/Admin/KhachHang" class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl bg-blue-600/10 text-blue-400 border-l-4 border-blue-500">
+                    <i class="fa-solid fa-users w-5 text-blue-400"></i>
+                    <span>Khách hàng</span>
+                </a>
+                <a href="/Admin/KhoPhuTung" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-box-archive w-5 text-slate-400"></i>
+                    <span>Kho phụ tùng</span>
+                </a>
+                <a href="/Admin/BaoCao" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-chart-line w-5 text-slate-400"></i>
+                    <span>Báo cáo</span>
+                </a>
+                <a href="/Admin/TrungTamXml" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-code w-5 text-slate-400"></i>
+                    <span>Trung tâm XML</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <a href="/" class="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-blue-400 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Xem giao diện Khách hàng</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between flex-shrink-0">
+            <h2 class="text-xl font-bold text-slate-900">Quản Lý Danh Bạ Khách Hàng & Hồ Sơ Xe</h2>
+            <div class="flex items-center gap-4">
+                <!-- Theme Light / Night Switch -->
+                <div class="theme-switch-wrapper">
+                    <button type="button" class="theme-switch-btn" aria-label="Chuyển đổi giao diện Sáng / Tối" role="switch">
+                        <div class="theme-switch__decor">
+                            <div class="theme-switch__cloud">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="theme-switch__stars">
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                                <span class="theme-switch__star"></span>
+                            </div>
+                        </div>
+                        <div class="theme-switch__thumb">
+                            <i class="fa-solid fa-sun theme-switch__icon theme-switch__icon--sun"></i>
+                            <i class="fa-solid fa-moon theme-switch__icon theme-switch__icon--moon"></i>
+                        </div>
+                    </button>
+                    <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
+                </div>
+
+                <button onclick="moModalThemKhachHang()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Thêm khách hàng mới
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-50/50">
+                    <div class="relative w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input id="timKiemKhachHangInput" oninput="locKhachHang()" type="text" placeholder="Tìm theo Tên, SĐT, Mã KH, Địa chỉ..." class="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600">
+                    </div>
+                    <span id="tongSoKhachHangText" class="text-xs font-bold text-slate-500">Đang tải...</span>
+                </div>
+
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold uppercase border-b border-slate-200">
+                            <th class="p-4">Mã KH</th>
+                            <th class="p-4">Khách Hàng</th>
+                            <th class="p-4">Số Điện Thoại</th>
+                            <th class="p-4">Địa Chỉ / Khu Vực</th>
+                            <th class="p-4">Hạng Thành Viên</th>
+                            <th class="p-4 text-right">Tổng Chi Tiêu</th>
+                            <th class="p-4 text-center">Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="danhSachKhachHangTable" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                        <tr class="hover:bg-slate-50">
+                            <td colspan="7" class="p-6 text-center text-slate-400">Đang tải danh bạ từ SQL Server...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL THÊM KHÁCH HÀNG MỚI -->
+    <div id="modalThemKhachHang" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-user-plus text-blue-600 mr-2"></i>Thêm Khách Hàng Mới</h3>
+                <button onclick="dongModalThemKhachHang()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); luuKhachHangMoi();" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên khách hàng *</label>
+                    <input id="kh_HoTen" required type="text" placeholder="VD: Nguyễn Văn Anh" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Số điện thoại liên hệ *</label>
+                    <input id="kh_SoDienThoai" required type="tel" placeholder="VD: 0988 123 456" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+                        <input id="kh_Email" type="email" placeholder="email&#64;gmail.com" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Hạng thành viên</label>
+                        <select id="kh_Hang" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50">
+                            <option value="Thân thiết">Thân thiết</option>
+                            <option value="Bạc">Bạc</option>
+                            <option value="Vàng">Vàng</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Địa chỉ / Khu vực</label>
+                    <input id="kh_DiaChi" type="text" placeholder="VD: Cầu Giấy, Hà Nội" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="dongModalThemKhachHang()" class="w-1/2 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Hủy</button>
+                    <button type="submit" class="w-1/2 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-500/30 transition">Lưu Khách Hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XEM HỒ SƠ & LỊCH SỬ XE -->
+    <div id="modalHoSoKhach" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-blue-50">
+                <div class="flex items-center gap-3">
+                    <div id="hoso_Avatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm">KH</div>
+                    <div>
+                        <h3 id="hoso_Ten" class="font-bold text-slate-900 text-base">Hồ Sơ Khách Hàng</h3>
+                        <p id="hoso_Hang" class="text-xs font-bold text-blue-600">Thành viên VIP</p>
+                    </div>
+                </div>
+                <button onclick="dongModalHoSo()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3 bg-slate-50 rounded-xl">
+                        <span class="text-slate-400 block mb-0.5">Số điện thoại:</span>
+                        <span id="hoso_Sdt" class="font-bold text-slate-900 text-sm">...</span>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl">
+                        <span class="text-slate-400 block mb-0.5">Địa chỉ:</span>
+                        <span id="hoso_DiaChi" class="font-bold text-slate-900 text-sm">...</span>
+                    </div>
+                </div>
+                <div class="p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex justify-between items-center">
+                    <div>
+                        <span class="text-slate-500 block">Tổng chi tiêu tích lũy tại gara:</span>
+                        <span id="hoso_TongChiTieu" class="text-lg font-extrabold text-emerald-700">0 đ</span>
+                    </div>
+                    <span class="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded-full">Khách uy tín</span>
+                </div>
+                <button onclick="dongModalHoSo()" class="w-full py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow transition">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Gọi API Lấy & Thêm Khách Hàng Từ SQL Server -->
+        <script src="/assets/theme-toggle.js"></script>
+</body>
+</html>
