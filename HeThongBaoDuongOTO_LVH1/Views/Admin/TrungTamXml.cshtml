@@ -261,8 +261,175 @@
             </div>
 
             <!-- ======================================================== -->
+            <!-- TAB 2: KHO PHỤ TÙNG & XSD SCHEMA VALIDATION -->
+            <!-- ======================================================== -->
+            <div id="tab-phutung" class="tab-content hidden bg-white p-6 rounded-b-2xl border border-slate-200 border-t-0 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-emerald-50/60 p-4 rounded-xl border border-emerald-100">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                            Kiểm tra tính hợp lệ của dữ liệu bằng XML Schema Definition (XSD)
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-1">Hệ thống áp dụng tệp lược đồ <code class="bg-emerald-100 text-emerald-800 px-1 py-0.5 rounded">PhuTungSchema.xsd</code> để kiểm tra định dạng mã SKU, số lượng tồn kho >= 0, đơn giá > 0 trước khi nạp vào CSDL SQL Server.</p>
                     </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <a href="/api/xml/phutung/schema-xsd" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-code text-emerald-600"></i> Tải PhuTungSchema.xsd
+                        </a>
+                        <a href="/api/xml/phutung/mau-xml" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-file-arrow-down text-blue-600"></i> Tải MauPhuTungImport.xml
+                        </a>
+                        <a href="/api/xml/phutung/export-xml" target="_blank" class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-file-export"></i> Xuất XML Kho Hiện Tại
+                        </a>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC IMPORT & VALIDATE -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Form Upload / Paste XML -->
+                    <div class="space-y-4">
+                        <div class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 text-center bg-slate-50 transition cursor-pointer" onclick="document.getElementById('fileXmlInput').click()">
+                            <input type="file" id="fileXmlInput" accept=".xml" class="hidden" onchange="xuLyChonFileXml(event)">
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="text-xs font-bold text-slate-700" id="fileNameDisplay">Nhấp để chọn file XML phụ tùng từ máy tính</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Hỗ trợ định dạng chuẩn .xml tuân theo PhuTungSchema.xsd</p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-slate-700 uppercase">Hoặc dán nội dung XML vào đây:</label>
+                                <button onclick="dienMauXmlTest()" class="text-xs text-blue-600 hover:underline font-semibold">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Dán mẫu XML chuẩn
+                                </button>
+                            </div>
+                            <textarea id="txtRawXml" rows="8" class="w-full bg-slate-900 text-emerald-400 text-xs font-mono-code p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="&lt;DanhSachPhuTung xmlns=&quot;http://autocarepro.vn/xml/phutung&quot;&gt;...&lt;/DanhSachPhuTung&gt;"></textarea>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <button onclick="thucHienImportXml()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30">
+                                <i class="fa-solid fa-check-double"></i> Xác Thực XSD &amp; Nhập Vào SQL Server
+                            </button>
+                            <button onclick="dienLoiXmlTest()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 px-3 rounded-xl text-xs transition" title="Test trường hợp XML vi phạm XSD Schema">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Thử Dữ Liệu Lỗi XSD
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bảng hiển thị kết quả kiểm tra XSD -->
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between">
+                        <div>
+                            <h5 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                                <span class="flex items-center gap-2">
+                                    <i class="fa-solid fa-microchip text-emerald-600"></i> Báo Cáo Kiểm Tra Lược Đồ (XSD Validator)
+                                </span>
+                                <span id="badgeXsdStatus" class="text-[11px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md">Sẵn sàng</span>
+                            </h5>
+
+                            <div id="ketQuaXsdBox" class="p-4 bg-white rounded-xl border border-slate-200 text-xs space-y-2 min-h-[220px]">
+                                <div class="text-slate-400 text-center py-10">
+                                    <i class="fa-solid fa-file-circle-check text-4xl mb-3 text-slate-300 block"></i>
+                                    Chưa có dữ liệu kiểm tra. Hãy tải lên hoặc dán XML và bấm <strong>"Xác Thực XSD"</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-xs text-slate-500">
+                            <strong>Các quy tắc kiểm tra của PhuTungSchema.xsd:</strong>
+                            <ul class="list-disc list-inside mt-1 space-y-1 text-slate-600">
+                                <li><code>MaSKU</code>: Phải có 3-50 ký tự, định dạng regex <code>[A-Za-z0-9\-_]+</code></li>
+                                <li><code>TonKho</code> &amp; <code>DonGiaNhap</code>/<code>DonGiaBan</code>: Ràng buộc <code>minInclusive = 0</code></li>
+                                <li>Namespace bắt buộc: <code>http://autocarepro.vn/xml/phutung</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- TAB 3: SỔ BẢO DƯỠNG & XPATH ENGINE -->
+            <!-- ======================================================== -->
+            <div id="tab-sobaoduong" class="tab-content hidden bg-white p-6 rounded-b-2xl border border-slate-200 border-t-0 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-purple-50/60 p-4 rounded-xl border border-purple-100">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+                            Sổ Bảo Dưỡng Điện Tử XML &amp; Công Cụ Truy Vấn Dữ Liệu XPath
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-1">Toàn bộ hồ sơ xe và các lần sửa chữa được cấu trúc thành tệp XML. Bạn có thể sử dụng ngôn ngữ biểu thức XPath để lọc và điều hướng dữ liệu nhanh chóng.</p>
+                    </div>
+                </div>
+
+                <!-- CHỌN XE & THAO TÁC XUẤT -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Chọn Biển Số Xe:</label>
+                        <select id="selectXeSoBaoDuong" class="w-full bg-white border border-slate-300 text-slate-800 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <option value="">Đang tải danh sách xe...</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2 flex items-center gap-2">
+                        <button onclick="xuatXmlSoBaoDuong()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2 shadow">
+                            <i class="fa-solid fa-download text-amber-400"></i> Tải XML Sổ Bảo Dưỡng
+                        </button>
+                        <button onclick="moSoBaoDuongXslt()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-purple-500/30">
+                            <i class="fa-solid fa-book-open"></i> Mở Sổ Bảo Dưỡng Điện Tử (XSLT)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BỘ TRUY VẤN XPATH INTERACTIVE -->
+                <div class="border border-purple-200 rounded-xl p-5 bg-gradient-to-br from-purple-50/40 to-slate-50 space-y-4">
+                    <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-purple-600"></i> Bộ Công Cụ Truy Vấn Biểu Thức XPath (XPath Evaluator)
+                    </h5>
+
+                    <div class="flex flex-wrap gap-2 items-center text-xs">
+                        <span class="font-semibold text-slate-500">Mẫu XPath gợi ý:</span>
+                        <button onclick="setXPath('/SoBaoDuongDienTu/ThongTinXe')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
+                            Thông tin xe: /SoBaoDuongDienTu/ThongTinXe
+                        </button>
+                        <button onclick="setXPath('/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
+                            Tất cả lần bảo dưỡng
+                        </button>
+                        <button onclick="setXPath('//LanBaoDuong[TongTien > 500000]')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
+                            Lần bảo dưỡng > 500k VNĐ
+                        </button>
+                        <button onclick="setXPath('//LanBaoDuong/HangMuc')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
+                            Các hạng mục đã làm
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="inputXPathQuery" value="/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong" class="flex-1 bg-white border border-slate-300 font-mono text-xs rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Nhập biểu thức XPath...">
+                        <button onclick="thucThiXPath()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-3 rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-purple-500/30">
+                            <i class="fa-solid fa-play"></i> Thực Thi XPath
+                        </button>
+                    </div>
+
+                    <!-- KẾT QUẢ XPATH -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                        <div class="bg-slate-800 text-slate-200 px-4 py-2 flex items-center justify-between text-xs font-mono">
+                            <span id="xpathSummaryTitle">Kết quả truy vấn XPath</span>
+                            <span id="xpathCountBadge" class="text-purple-300">0 nút khớp</span>
+                        </div>
+                        <pre id="xpathResultBox" class="p-4 bg-slate-900 text-emerald-400 text-xs font-mono-code overflow-x-auto h-64 leading-relaxed">Chọn xe và bấm "Thực Thi XPath" để xem kết quả trích xuất các node XML...</pre>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </main>
-    <script src="/assets/theme-toggle.js"></script>
+
+    <!-- TOAST THÔNG BÁO -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-medium z-50 transition-all transform duration-300">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <!-- JAVASCRIPT XỬ LÝ TOÀN BỘ LOGIC XML -->
+        <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
