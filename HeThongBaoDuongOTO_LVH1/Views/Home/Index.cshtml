@@ -691,6 +691,191 @@
 
         </div>
     <!-- JavaScript Xử Lý Đặt Lịch & Xác Thực Phân Quyền -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        const API_BASE = '/api';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            kiemTraTrangThaiDangNhap();
+        });
+
+        // Kiểm tra xem đã đăng nhập khách hàng hay admin trước đó chưa
+        async function kiemTraTrangThaiDangNhap() {
+            const customerSdt = localStorage.getItem('autocare_customer_sdt');
+            const adminRole = localStorage.getItem('autocare_admin_logged');
+            const container = document.getElementById('navAuthContainer');
+
+            if (customerSdt) {
+                try {
+                    const res = await fetch(`${API_BASE}/KhachHang/thong-tin-portal/${encodeURIComponent(customerSdt)}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const kh = data.khachHang;
+                        container.innerHTML = `
+                            <a href="/Home/KhachHangPortal" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl border border-blue-200 transition flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold uppercase">${data.hangThanhVien}</span>
+                                <span>${kh.hoTen}</span>
+                            </a>
+                            <button onclick="dangXuat()" title="Đăng xuất" class="p-2 text-slate-400 hover:text-rose-600 transition text-sm">
+                                <i class="fa-solid fa-power-off"></i>
+                            </button>
+                        `;
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            if (adminRole === 'true') {
+                container.innerHTML = `
+                    <a href="/Admin/TongQuan" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-amber-400"></i>
+                        <span>Quản trị Gara</span>
+                    </a>
+                    <button onclick="dangXuat()" title="Đăng xuất" class="p-2 text-slate-400 hover:text-rose-600 transition text-sm">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                `;
+            }
+        }
+
+        // Modal Đăng Nhập
+        function moModalDangNhap() {
+            document.getElementById('modalDangNhap').classList.remove('hidden');
+        }
+
+        function dongModalDangNhap() {
+            document.getElementById('modalDangNhap').classList.add('hidden');
+        }
+
+        function switchLoginTab(tab) {
+            const btnKhach = document.getElementById('btnTabKhach');
+            const btnAdmin = document.getElementById('btnTabAdmin');
+            const formKhach = document.getElementById('formKhachHangSection');
+            const formAdmin = document.getElementById('formAdminSection');
+
+            if (tab === 'khach') {
+                btnKhach.className = 'py-2.5 text-xs font-bold rounded-xl transition bg-white text-blue-600 shadow-sm flex items-center justify-center gap-1.5';
+                btnAdmin.className = 'py-2.5 text-xs font-semibold rounded-xl transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+                formKhach.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                btnAdmin.className = 'py-2.5 text-xs font-bold rounded-xl transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5';
+                btnKhach.className = 'py-2.5 text-xs font-semibold rounded-xl transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+                formAdmin.classList.remove('hidden');
+                formKhach.classList.add('hidden');
+            }
+        }
+
+        function chonKhachDemo(sdt) {
+            document.getElementById('loginSdtKhach').value = sdt;
+        }
+
+        // Xử lý đăng nhập khách hàng thân thiết
+        async function thucHienDangNhapKhach() {
+            const sdt = document.getElementById('loginSdtKhach').value.trim();
+            const pass = document.getElementById('loginKhachPass') ? document.getElementById('loginKhachPass').value.trim() : '';
+            if (!sdt) {
+                alert('Vui lòng nhập số điện thoại hoặc biển số xe!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/KhachHang/dang-nhap`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ TaiKhoan: sdt, MatKhau: pass, VaiTro: 'KhachHang' })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.thanhCong) {
+                    localStorage.setItem('autocare_customer_sdt', data.khachHang.soDienThoai);
+                    localStorage.removeItem('autocare_admin_logged');
+                    alert(`🎉 ${data.thongDiep}`);
+                    window.location.href = data.urlChuyenHuong;
+                } else {
+                    alert(`⚠ ${data.thongDiep || 'Không tìm thấy số điện thoại của khách hàng thân thiết.'}`);
+                }
+            } catch (err) {
+                alert('Lỗi kết nối tới Backend API.');
+            }
+        }
+
+        // Xử lý đăng nhập Admin
+        async function thucHienDangNhapAdmin() {
+            const user = document.getElementById('loginAdminUser').value.trim();
+            const pass = document.getElementById('loginAdminPass').value.trim();
+
+            if (!user) {
+                alert('Vui lòng nhập tài khoản admin!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/KhachHang/dang-nhap`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ TaiKhoan: user, MatKhau: pass, VaiTro: 'Admin' })
+                });
+
+                const data = await res.json();
+                if (res.ok && data.thanhCong) {
+                    localStorage.setItem('autocare_admin_logged', 'true');
+                    localStorage.removeItem('autocare_customer_sdt');
+                    alert(`🎉 ${data.thongDiep}`);
+                    window.location.href = data.urlChuyenHuong;
+                } else {
+                    alert('Đăng nhập thất bại.');
+                }
+            } catch (err) {
+                alert('Lỗi kết nối tới Backend API.');
+            }
+        }
+
+        function dangXuat() {
+            localStorage.removeItem('autocare_customer_sdt');
+            localStorage.removeItem('autocare_admin_logged');
+            window.location.reload();
+        }
+
+        // Đặt lịch nhanh cho Khách Vãng Lai
+        async function datLichNgay() {
+            const bienSoXe = document.getElementById('bienSoXe').value.trim();
+            const loaiXe = document.getElementById('loaiXe').value;
+            const goiDichVu = document.getElementById('goiDichVu').value;
+            const ngayGioHen = document.getElementById('ngayGioHen').value;
+
+            if (!bienSoXe) {
+                alert('Vui lòng nhập biển số xe!');
+                return;
+            }
+
+            const payload = {
+                bienSoXe: bienSoXe,
+                loaiXe: loaiXe || 'Sedan 4-5 chỗ',
+                goiDichVu: goiDichVu || 'Bảo dưỡng nhanh (890.000đ)',
+                ngayGioHen: ngayGioHen ? new Date(ngayGioHen).toISOString() : new Date().toISOString(),
+                soDienThoai: '0988.123.456',
+                trangThai: 'Chờ tiếp nhận (Khách vãng lai)'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/LichHen`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert('🎉 Đặt lịch thành công! AutoCare Pro đã nhận yêu cầu và sẽ gọi điện xác nhận trong 5 phút.');
+                    document.getElementById('bienSoXe').value = '';
+                } else {
+                    const errText = await response.text();
+                    alert('Lỗi từ Server: ' + errText);
+                }
+            } catch (error) {
+                alert('⚠️ Không thể kết nối tới Backend API.');
+            }
+        }
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
