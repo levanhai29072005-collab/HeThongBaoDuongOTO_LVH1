@@ -27,30 +27,58 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
         [HttpPost]
         public async Task<ActionResult<LenhSuaChua>> TaoLenhSuaChua([FromBody] LenhSuaChua lenh)
         {
-            if (string.IsNullOrWhiteSpace(lenh.MaLenh))
+            // Reset khóa chính và tự sinh mã hợp lệ nếu gửi từ mẫu Swagger mặc định
+            lenh.Id = 0;
+            if (string.IsNullOrWhiteSpace(lenh.MaLenh) || lenh.MaLenh == "string"
+                || await _context.LenhSuaChuas.AnyAsync(l => l.MaLenh == lenh.MaLenh))
             {
-                lenh.MaLenh = "LSC-2026-" + new Random().Next(100, 999);
+                lenh.MaLenh = $"LSC-2026-{Random.Shared.Next(1000, 9999)}";
             }
+
             lenh.NgayTiepNhan = DateTime.Now;
+            if (lenh.NgayDuKienXong.HasValue && lenh.NgayDuKienXong.Value.Year < 1753) lenh.NgayDuKienXong = null;
+            if (lenh.NgayHoanThanh.HasValue && lenh.NgayHoanThanh.Value.Year < 1753) lenh.NgayHoanThanh = null;
             lenh.TrangThai = "Đang trong xưởng";
 
+            // Chuẩn hóa các khóa ngoại: tránh lỗi SQL Foreign Key khi Swagger truyền giá trị 0
+            if (lenh.KhachHangId <= 0 || (lenh.KhachHangId.HasValue && !await _context.KhachHangs.AnyAsync(k => k.Id == lenh.KhachHangId.Value)))
+            {
+                lenh.KhachHangId = null;
+            }
             if (!lenh.KhachHangId.HasValue && !string.IsNullOrWhiteSpace(lenh.SoDienThoai))
             {
                 var kh = await _context.KhachHangs.FirstOrDefaultAsync(k => k.SoDienThoai == lenh.SoDienThoai);
                 if (kh != null) lenh.KhachHangId = kh.Id;
             }
 
+            if (lenh.XeId <= 0 || (lenh.XeId.HasValue && !await _context.Xes.AnyAsync(x => x.Id == lenh.XeId.Value)))
+            {
+                lenh.XeId = null;
+            }
             if (!lenh.XeId.HasValue && !string.IsNullOrWhiteSpace(lenh.BienSoXe))
             {
                 var xe = await _context.Xes.FirstOrDefaultAsync(x => x.BienSoXe == lenh.BienSoXe);
                 if (xe != null) lenh.XeId = xe.Id;
             }
 
+            if (lenh.KhoangSuaChuaId <= 0 || (lenh.KhoangSuaChuaId.HasValue && !await _context.KhoangSuaChuas.AnyAsync(k => k.Id == lenh.KhoangSuaChuaId.Value)))
+            {
+                lenh.KhoangSuaChuaId = null;
+            }
             if (!lenh.KhoangSuaChuaId.HasValue && !string.IsNullOrWhiteSpace(lenh.KhoangSuaChua))
             {
                 var khoang = await _context.KhoangSuaChuas.FirstOrDefaultAsync(k =>
                     k.TenKhoang.Contains(lenh.KhoangSuaChua) || lenh.KhoangSuaChua.Contains(k.TenKhoang));
                 if (khoang != null) lenh.KhoangSuaChuaId = khoang.Id;
+            }
+
+            if (lenh.NhanVienCoVanId <= 0 || (lenh.NhanVienCoVanId.HasValue && !await _context.NhanViens.AnyAsync(n => n.Id == lenh.NhanVienCoVanId.Value)))
+            {
+                lenh.NhanVienCoVanId = null;
+            }
+            if (lenh.NhanVienKyThuatId <= 0 || (lenh.NhanVienKyThuatId.HasValue && !await _context.NhanViens.AnyAsync(n => n.Id == lenh.NhanVienKyThuatId.Value)))
+            {
+                lenh.NhanVienKyThuatId = null;
             }
 
             _context.LenhSuaChuas.Add(lenh);

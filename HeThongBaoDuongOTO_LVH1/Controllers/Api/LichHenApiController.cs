@@ -35,14 +35,26 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
                 return BadRequest("Biển số xe không được để trống!");
             }
 
-            if (string.IsNullOrWhiteSpace(lichHen.MaLichHen))
+            lichHen.Id = 0;
+            if (string.IsNullOrWhiteSpace(lichHen.MaLichHen) || lichHen.MaLichHen == "string"
+                || await _context.LichHens.AnyAsync(l => l.MaLichHen == lichHen.MaLichHen))
             {
-                lichHen.MaLichHen = "LH-2026-" + new Random().Next(100, 999);
+                lichHen.MaLichHen = $"LH-2026-{Random.Shared.Next(1000, 9999)}";
             }
 
-            if (string.IsNullOrWhiteSpace(lichHen.SoDienThoai))
+            if (string.IsNullOrWhiteSpace(lichHen.SoDienThoai) || lichHen.SoDienThoai == "string")
             {
                 lichHen.SoDienThoai = "0988123456";
+            }
+
+            // Chuẩn hóa khóa ngoại để tránh lỗi SQL Foreign Key khi Swagger truyền giá trị 0
+            if (lichHen.KhachHangId <= 0 || (lichHen.KhachHangId.HasValue && !await _context.KhachHangs.AnyAsync(k => k.Id == lichHen.KhachHangId.Value)))
+            {
+                lichHen.KhachHangId = null;
+            }
+            if (lichHen.NhanVienTiepNhanId <= 0 || (lichHen.NhanVienTiepNhanId.HasValue && !await _context.NhanViens.AnyAsync(n => n.Id == lichHen.NhanVienTiepNhanId.Value)))
+            {
+                lichHen.NhanVienTiepNhanId = null;
             }
 
             var sdt = lichHen.SoDienThoai.Replace(".", "").Replace(" ", "").Trim();
@@ -50,13 +62,13 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
             if (khachHang != null)
             {
                 lichHen.KhachHangId = khachHang.Id;
-                if (string.IsNullOrWhiteSpace(lichHen.HoTen))
+                if (string.IsNullOrWhiteSpace(lichHen.HoTen) || lichHen.HoTen == "string")
                 {
                     lichHen.HoTen = khachHang.HoTen;
                 }
             }
 
-            if (lichHen.NgayGioHen == default)
+            if (lichHen.NgayGioHen == default || lichHen.NgayGioHen.Year < 1753)
             {
                 lichHen.NgayGioHen = DateTime.Now.AddHours(2);
             }
