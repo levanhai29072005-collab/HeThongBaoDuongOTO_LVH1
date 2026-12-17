@@ -13,7 +13,58 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Light / Night Theme Switch Styles -->
     <link rel="stylesheet" href="/assets/theme-toggle.css">
-    <style> body { font-family: 'Plus Jakarta Sans', sans-serif; } </style>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        .kh-scroll::-webkit-scrollbar { width: 6px; }
+        .kh-scroll::-webkit-scrollbar-track { background: transparent; }
+        .kh-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+        .kh-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+        .kh-item {
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            border-left: 3px solid transparent;
+        }
+        .kh-item:hover {
+            background-color: rgba(241, 245, 249, 0.85);
+            transform: translateX(2px);
+        }
+        .kh-item-active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.09) 0%, rgba(59, 130, 246, 0.02) 100%) !important;
+            border-left-color: #2563eb !important;
+        }
+
+        .kh-hero-surface {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 55%, #eef2ff 100%);
+        }
+
+        .kh-detail-fade {
+            animation: khFadeSlide 0.24s ease-out;
+        }
+        @@keyframes khFadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        html.dark .kh-item:hover {
+            background-color: rgba(30, 47, 80, 0.55) !important;
+        }
+        html.dark .kh-item-active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.22) 0%, rgba(30, 58, 138, 0.06) 100%) !important;
+            border-left-color: #60a5fa !important;
+        }
+        html.dark .kh-hero-surface {
+            background: linear-gradient(135deg, #111e38 0%, #16294b 60%, #1b2d52 100%) !important;
+        }
+        html.dark .kh-stat-card {
+            background-color: #0d182e !important;
+            border-color: #1e2f50 !important;
+        }
+        html.dark .kh-soft-chip {
+            background-color: rgba(30, 58, 138, 0.28) !important;
+            border-color: rgba(59, 130, 246, 0.25) !important;
+        }
+    </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800 flex h-screen overflow-hidden">
@@ -31,7 +82,7 @@
                 </div>
             </div>
 
-            <!-- Menu Links (7 Mục Quản Trị Hệ Thống) -->
+            <!-- Menu Links (8 Mục Quản Trị Hệ Thống) -->
             <nav class="p-3 space-y-1 text-slate-300">
                 <a href="/Admin/TongQuan" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl hover:bg-slate-800 hover:text-white transition">
                     <i class="fa-solid fa-shapes w-5 text-slate-400"></i>
@@ -49,7 +100,7 @@
                     <i class="fa-solid fa-calendar-days w-5 text-slate-400"></i>
                     <span>Lịch hẹn</span>
                 </a>
-                <a href="/Admin/KhachHang" class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl bg-blue-600/10 text-blue-400 border-l-4 border-blue-500">
+                <a href="/Admin/KhachHang" class="flex items-center gap-3 px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-blue-600/25 to-indigo-600/20 text-blue-400 border-l-4 border-blue-500">
                     <i class="fa-solid fa-users w-5 text-blue-400"></i>
                     <span>Khách hàng</span>
                 </a>
@@ -79,7 +130,16 @@
     <!-- MAIN CONTENT AREA -->
     <div class="flex-1 flex flex-col h-full overflow-hidden">
         <header class="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between flex-shrink-0">
-            <h2 class="text-xl font-bold text-slate-900">Quản Lý Danh Bạ Khách Hàng & Hồ Sơ Xe</h2>
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                    <i class="fa-solid fa-address-book"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Danh Bạ Khách Hàng &amp; Hồ Sơ Xe</h2>
+                    <p class="text-[11px] text-slate-500">Chọn tên khách hàng trong danh bạ để xem thông tin chi tiết &amp; phương tiện</p>
+                </div>
+            </div>
+
             <div class="flex items-center gap-4">
                 <!-- Theme Light / Night Switch -->
                 <div class="theme-switch-wrapper">
@@ -103,40 +163,204 @@
                     <div class="theme-switch__tooltip">Chuyển giao diện tối</div>
                 </div>
 
-                <button onclick="moModalThemKhachHang()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <button onclick="moModalThemKhachHang()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm hover:shadow-md transition flex items-center gap-2">
                     <i class="fa-solid fa-user-plus"></i> Thêm khách hàng mới
                 </button>
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-6 space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-50/50">
-                    <div class="relative w-80">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input id="timKiemKhachHangInput" oninput="locKhachHang()" type="text" placeholder="Tìm theo Tên, SĐT, Mã KH, Địa chỉ..." class="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600">
-                    </div>
-                    <span id="tongSoKhachHangText" class="text-xs font-bold text-slate-500">Đang tải...</span>
-                </div>
+        <!-- MASTER - DETAIL WORKSPACE -->
+        <main class="flex-1 overflow-hidden p-5 lg:p-6">
+            <div class="h-full grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold uppercase border-b border-slate-200">
-                            <th class="p-4">Mã KH</th>
-                            <th class="p-4">Khách Hàng</th>
-                            <th class="p-4">Số Điện Thoại</th>
-                            <th class="p-4">Địa Chỉ / Khu Vực</th>
-                            <th class="p-4">Hạng Thành Viên</th>
-                            <th class="p-4 text-right">Tổng Chi Tiêu</th>
-                            <th class="p-4 text-center">Hành Động</th>
-                        </tr>
-                    </thead>
-                    <tbody id="danhSachKhachHangTable" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                        <tr class="hover:bg-slate-50">
-                            <td colspan="7" class="p-6 text-center text-slate-400">Đang tải danh bạ từ SQL Server...</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <!-- CỘT TRÁI (MASTER): CHỈ HIỂN THỊ AVATAR + TÊN KHÁCH HÀNG + MÃ KH -->
+                <section class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50/70 space-y-3 flex-shrink-0">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                                Danh bạ Khách hàng
+                            </h3>
+                            <span id="tongSoKhachHangText" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                Đang tải...
+                            </span>
+                        </div>
+
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input id="timKiemKhachHangInput" oninput="locKhachHang()" type="text"
+                                placeholder="Tìm theo tên hoặc mã khách hàng..."
+                                class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 transition">
+                        </div>
+
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-slate-400"></i>
+                            Thông tin liên hệ được ẩn gọn — nhấp chọn tên để mở hồ sơ.
+                        </p>
+                    </div>
+
+                    <!-- Danh sách tên + avatar gọn gàng -->
+                    <div id="danhSachKhachHangList" class="flex-1 overflow-y-auto kh-scroll divide-y divide-slate-100">
+                        <div class="p-8 text-center text-xs text-slate-400">
+                            <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang tải danh bạ từ SQL Server...
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CỘT PHẢI (DETAIL): CHỈ HIỆN THÔNG TIN KHI ĐÃ ẤN CHỌN TÊN -->
+                <section class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+
+                    <!-- TRẠNG THÁI MẶC ĐỊNH KHI CHƯA CHỌN AI -->
+                    <div id="hoSoEmptyState" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                        <div class="w-20 h-20 rounded-3xl bg-slate-100 border border-slate-200 flex items-center justify-center text-blue-600 text-3xl mb-5 shadow-inner">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-800 mb-2">Chọn một khách hàng để xem hồ sơ</h3>
+                        <p class="text-xs text-slate-500 max-w-md leading-relaxed mb-6">
+                            Nhấp vào tên khách hàng ở danh sách bên trái để hiển thị chi tiết số điện thoại, địa chỉ, hạng thành viên, tổng chi tiêu và các xe đang bảo dưỡng tại gara.
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-slate-500">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock text-blue-500"></i> Bảo mật thông tin ngoài danh sách
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-car text-emerald-500"></i> Tra cứu xe &amp; lượt sửa chữa
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- KHUNG THÔNG TIN CHI TIẾT (CHỈ HIỆN KHI CLICK TÊN) -->
+                    <div id="hoSoChiTietPanel" class="hidden flex-1 overflow-y-auto kh-scroll flex flex-col">
+                        <!-- Banner đầu hồ sơ -->
+                        <div class="kh-hero-surface p-6 border-b border-slate-200">
+                            <div class="flex flex-wrap items-start justify-between gap-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="relative group">
+                                        <div id="detail_Avatar" class="w-16 h-16 rounded-2xl overflow-hidden shadow-md ring-2 ring-white bg-slate-200 flex-shrink-0"></div>
+                                        <button type="button" onclick="toggleDoiAvatar()" title="Đổi kiểu avatar"
+                                            class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-blue-600 shadow flex items-center justify-center text-[10px] transition">
+                                            <i class="fa-solid fa-palette"></i>
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                                            <span id="detail_MaKH" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/90 text-blue-700 border border-blue-200">KH-001</span>
+                                            <span id="detail_HangBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold">Thân thiết</span>
+                                        </div>
+                                        <h3 id="detail_HoTen" class="text-xl font-extrabold text-slate-900 leading-snug">...</h3>
+                                        <p id="detail_NgayTao" class="text-[11px] text-slate-500 mt-0.5">Khách hàng hệ thống AutoCare Pro</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="thuGonHoSo()" title="Thu gọn thông tin"
+                                        class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-600 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-eye-slash text-slate-400"></i> Ẩn bớt
+                                    </button>
+                                    <button type="button" id="detail_BtnXoa"
+                                        class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-trash-can"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Thanh chọn nhanh kiểu Avatar nếu muốn đổi -->
+                            <div id="detail_AvatarPickerBar" class="hidden mt-4 pt-4 border-t border-slate-200/80">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Chọn mẫu Avatar cho khách hàng này:</span>
+                                    <button type="button" onclick="toggleDoiAvatar()" class="text-[11px] text-slate-400 hover:text-slate-600 font-semibold">Đóng</button>
+                                </div>
+                                <div id="detail_AvatarOptions" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Phần nội dung thông tin chi tiết -->
+                        <div class="p-6 space-y-5 flex-1">
+                            <!-- 3 thẻ số liệu nổi bật nhẹ nhàng -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="kh-stat-card p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-[11px] font-bold uppercase text-slate-400">Tổng chi tiêu</span>
+                                        <i class="fa-solid fa-wallet text-emerald-500 text-xs"></i>
+                                    </div>
+                                    <div id="detail_TongChiTieu" class="text-lg font-extrabold text-emerald-600">0 đ</div>
+                                </div>
+                                <div class="kh-stat-card p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-[11px] font-bold uppercase text-slate-400">Xe đăng ký</span>
+                                        <i class="fa-solid fa-car-rear text-blue-500 text-xs"></i>
+                                    </div>
+                                    <div id="detail_SoXe" class="text-lg font-extrabold text-slate-900">0 xe</div>
+                                </div>
+                                <div class="kh-stat-card p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-[11px] font-bold uppercase text-slate-400">Lượt bảo dưỡng</span>
+                                        <i class="fa-solid fa-screwdriver-wrench text-indigo-500 text-xs"></i>
+                                    </div>
+                                    <div id="detail_SoLuot" class="text-lg font-extrabold text-slate-900">0 lượt</div>
+                                </div>
+                            </div>
+
+                            <!-- Khối Liên hệ & Đặc quyền thành viên -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="kh-stat-card p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                        <i class="fa-solid fa-id-card text-blue-600"></i> Thông tin liên hệ
+                                    </h4>
+                                    <div class="space-y-2.5 text-xs">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-400">Số điện thoại:</span>
+                                            <div class="flex items-center gap-2">
+                                                <span id="detail_Sdt" class="font-bold text-slate-900">...</span>
+                                                <button type="button" onclick="saoChepSdt()" title="Sao chép SĐT" class="text-slate-400 hover:text-blue-600 transition">
+                                                    <i class="fa-regular fa-copy"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-400">Email:</span>
+                                            <span id="detail_Email" class="font-semibold text-slate-700 truncate max-w-[200px]">Chưa cập nhật</span>
+                                        </div>
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="text-slate-400 flex-shrink-0">Địa chỉ:</span>
+                                            <span id="detail_DiaChi" class="font-semibold text-slate-700 text-right">...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="kh-stat-card p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                            <i class="fa-solid fa-award text-amber-500"></i> Quyền lợi thành viên
+                                        </h4>
+                                        <span id="detail_GiamGiaChip" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Ưu đãi</span>
+                                    </div>
+                                    <ul id="detail_DacQuyenList" class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                                        <li>Đang tải quyền lợi...</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Khối Danh sách xe & Lịch sử gần đây -->
+                            <div class="kh-stat-card p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                        <i class="fa-solid fa-car-side text-blue-600"></i> Xe thuộc sở hữu &amp; Lịch sử bảo dưỡng
+                                    </h4>
+                                    <a href="/Admin/TiepNhan" class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">
+                                        Tiếp nhận xe <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                    </a>
+                                </div>
+
+                                <div id="detail_XeVaLichSuBox" class="space-y-3 text-xs">
+                                    <div class="text-slate-400 py-4 text-center">
+                                        <i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang đồng bộ hồ sơ xe từ SQL Server...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </main>
     </div>
@@ -149,6 +373,10 @@
                 <button onclick="dongModalThemKhachHang()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="event.preventDefault(); luuKhachHangMoi();" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Chọn Avatar đại diện</label>
+                    <div id="modal_AvatarChoices" class="flex flex-wrap gap-2"></div>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên khách hàng *</label>
                     <input id="kh_HoTen" required type="text" placeholder="VD: Nguyễn Văn Anh" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
@@ -184,47 +412,136 @@
         </div>
     </div>
 
-    <!-- MODAL XEM HỒ SƠ & LỊCH SỬ XE -->
-    <div id="modalHoSoKhach" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
-            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-blue-50">
-                <div class="flex items-center gap-3">
-                    <div id="hoso_Avatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm">KH</div>
-                    <div>
-                        <h3 id="hoso_Ten" class="font-bold text-slate-900 text-base">Hồ Sơ Khách Hàng</h3>
-                        <p id="hoso_Hang" class="text-xs font-bold text-blue-600">Thành viên VIP</p>
-                    </div>
-                </div>
-                <button onclick="dongModalHoSo()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="p-6 space-y-4 text-xs">
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-3 bg-slate-50 rounded-xl">
-                        <span class="text-slate-400 block mb-0.5">Số điện thoại:</span>
-                        <span id="hoso_Sdt" class="font-bold text-slate-900 text-sm">...</span>
-                    </div>
-                    <div class="p-3 bg-slate-50 rounded-xl">
-                        <span class="text-slate-400 block mb-0.5">Địa chỉ:</span>
-                        <span id="hoso_DiaChi" class="font-bold text-slate-900 text-sm">...</span>
-                    </div>
-                </div>
-                <div class="p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex justify-between items-center">
-                    <div>
-                        <span class="text-slate-500 block">Tổng chi tiêu tích lũy tại gara:</span>
-                        <span id="hoso_TongChiTieu" class="text-lg font-extrabold text-emerald-700">0 đ</span>
-                    </div>
-                    <span class="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded-full">Khách uy tín</span>
-                </div>
-                <button onclick="dongModalHoSo()" class="w-full py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow transition">Đóng</button>
-            </div>
-        </div>
+    <!-- TOAST NHỎ GỌN -->
+    <div id="khToast" class="fixed bottom-5 right-5 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold z-50 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="khToastMsg">Đã sao chép</span>
     </div>
 
-    <!-- JavaScript Gọi API Lấy & Thêm Khách Hàng Từ SQL Server -->
+    <!-- JavaScript Gọi API & Xử Lý Master-Detail + Bộ Avatar -->
     <script>
         let danhSachKhachHangCache = [];
+        let danhSachHienTai = [];
+        let selectedKhachHangId = null;
+        let selectedModalAvatarIdx = 0;
+        const AVATAR_STORAGE_KEY = 'autocare_kh_avatar_map_v1';
 
-        // Dữ liệu mẫu phong phú dự phòng nếu DB vừa reset
+        // 8 mẫu SVG Avatar vector đa dạng phong cách hiện đại (chạy offline 100%, nét ở mọi kích thước)
+        const AVATAR_PRESETS = [
+            {
+                name: 'Doanh nhân nam',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#DBEAFE"/>
+                    <path d="M12 64c2-11 10-16 20-16s18 5 20 16H12z" fill="#1E3A8A"/>
+                    <path d="M27 48l5 9 5-9h-10z" fill="#FFFFFF"/>
+                    <path d="M32 50l-2 10 2 4 2-4-2-10z" fill="#2563EB"/>
+                    <circle cx="32" cy="30" r="13" fill="#FCD5B5"/>
+                    <path d="M19 28c0-9 6-14 13-14 8 0 13 5 13 14-2-5-6-7-13-7s-11 2-13 7z" fill="#1E293B"/>
+                    <circle cx="27.5" cy="30" r="1.6" fill="#0F172A"/>
+                    <circle cx="36.5" cy="30" r="1.6" fill="#0F172A"/>
+                    <path d="M28 36c2.5 2 5.5 2 8 0" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Nữ thanh lịch',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#FCE7F3"/>
+                    <path d="M17 31c0-10 6-17 15-17s15 7 15 17v15H17V31z" fill="#4C1D95"/>
+                    <path d="M12 64c2-11 10-15 20-15s18 4 20 15H12z" fill="#DB2777"/>
+                    <circle cx="32" cy="30" r="12" fill="#FDE0C8"/>
+                    <path d="M20 28c3-7 9-9 17-7 3 1 5 3 7 7-3-3-7-4-12-4-5 0-9 1-12 4z" fill="#4C1D95"/>
+                    <circle cx="28" cy="30" r="1.5" fill="#1E293B"/>
+                    <circle cx="36" cy="30" r="1.5" fill="#1E293B"/>
+                    <path d="M28.5 35.5c2 1.8 5 1.8 7 0" stroke="#BE185D" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Chàng kính tri thức',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#E0E7FF"/>
+                    <path d="M11 64c2-11 10-16 21-16s19 5 21 16H11z" fill="#4338CA"/>
+                    <circle cx="32" cy="30" r="13" fill="#FBCFA8"/>
+                    <path d="M19 26c1-8 7-13 13-13 7 0 12 5 13 13-3-4-7-6-13-6s-10 2-13 6z" fill="#334155"/>
+                    <rect x="22.5" y="27" width="8" height="6" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+                    <rect x="33.5" y="27" width="8" height="6" rx="2" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+                    <line x1="30.5" y1="30" x2="33.5" y2="30" stroke="#0F172A" stroke-width="1.8"/>
+                    <circle cx="26.5" cy="30" r="1.3" fill="#0F172A"/>
+                    <circle cx="37.5" cy="30" r="1.3" fill="#0F172A"/>
+                    <path d="M28.5 36.5c2 1.6 5 1.6 7 0" stroke="#9A3412" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Cô gái năng động',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#CCFBF1"/>
+                    <circle cx="44" cy="20" r="6" fill="#0F172A"/>
+                    <path d="M13 64c2-11 9-15 19-15s17 4 19 15H13z" fill="#0D9488"/>
+                    <circle cx="32" cy="31" r="12.5" fill="#FCD5B5"/>
+                    <path d="M19.5 29c0-9 6-15 12.5-15s12.5 6 12.5 15c-3-5-7-7-12.5-7S22.5 24 19.5 29z" fill="#0F172A"/>
+                    <circle cx="27.5" cy="31" r="1.5" fill="#0F172A"/>
+                    <circle cx="36.5" cy="31" r="1.5" fill="#0F172A"/>
+                    <circle cx="24" cy="34" r="2" fill="#FDA4AF" opacity="0.7"/>
+                    <circle cx="40" cy="34" r="2" fill="#FDA4AF" opacity="0.7"/>
+                    <path d="M28.5 36c2 2 5 2 7 0" stroke="#9A3412" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Kỹ sư cá tính',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#FEF3C7"/>
+                    <path d="M12 64c2-11 10-16 20-16s18 5 20 16H12z" fill="#D97706"/>
+                    <circle cx="32" cy="31" r="12.5" fill="#F6C39B"/>
+                    <path d="M19 25c0-6 6-11 13-11s13 5 13 11H19z" fill="#0284C7"/>
+                    <rect x="18" y="23" width="31" height="3.5" rx="1.75" fill="#0369A1"/>
+                    <circle cx="27.5" cy="31.5" r="1.5" fill="#1E293B"/>
+                    <circle cx="36.5" cy="31.5" r="1.5" fill="#1E293B"/>
+                    <path d="M28 37c2.5 1.8 5.5 1.8 8 0" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Quý ông điềm đạm',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#E2E8F0"/>
+                    <path d="M11 64c2-11 10-16 21-16s19 5 21 16H11z" fill="#334155"/>
+                    <circle cx="32" cy="30" r="12.5" fill="#FBCFA8"/>
+                    <path d="M19.5 28c0-8 5.5-13 12.5-13s12.5 5 12.5 13c-2.5-4-6-6-12.5-6s-10 2-12.5 6z" fill="#64748B"/>
+                    <path d="M24 37c0 4 4 6 8 6s8-2 8-6c-2 1.5-5 2-8 2s-6-.5-8-2z" fill="#475569"/>
+                    <circle cx="27.5" cy="30" r="1.5" fill="#0F172A"/>
+                    <circle cx="36.5" cy="30" r="1.5" fill="#0F172A"/>
+                    <path d="M29 35.5c2 1.2 4 1.2 6 0" stroke="#7C2D12" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Nữ kính sành điệu',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#F3E8FF"/>
+                    <path d="M16 32c0-10 7-17 16-17s16 7 16 17v14H16V32z" fill="#7C2D12"/>
+                    <path d="M13 64c2-11 9-15 19-15s17 4 19 15H13z" fill="#7E22CE"/>
+                    <circle cx="32" cy="30" r="12" fill="#FDE0C8"/>
+                    <path d="M20 27c2-7 8-10 15-9 4 .6 7 3.5 9 9-4-3-8-4-13-4s-8 1-11 4z" fill="#7C2D12"/>
+                    <circle cx="27" cy="30" r="4" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+                    <circle cx="37" cy="30" r="4" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+                    <line x1="31" y1="30" x2="33" y2="30" stroke="#1E293B" stroke-width="1.6"/>
+                    <circle cx="27" cy="30" r="1.3" fill="#0F172A"/>
+                    <circle cx="37" cy="30" r="1.3" fill="#0F172A"/>
+                    <path d="M28.5 36c2 1.5 5 1.5 7 0" stroke="#9A3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                </svg>`
+            },
+            {
+                name: 'Phong cách trẻ trung',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" fill="#DCFCE7"/>
+                    <path d="M12 64c2-11 10-16 20-16s18 5 20 16H12z" fill="#15803D"/>
+                    <circle cx="32" cy="31" r="12.5" fill="#FCD5B5"/>
+                    <path d="M19 29c0-9 5-16 14-16 6 0 11 4 12 11 0 2 0 3.5-.5 5-2-4-6-6.5-12.5-6.5-5.5 0-9.5 2-13 6.5z" fill="#1E293B"/>
+                    <circle cx="27.5" cy="31" r="1.5" fill="#0F172A"/>
+                    <circle cx="36.5" cy="31" r="1.5" fill="#0F172A"/>
+                    <path d="M27.5 36c3 2.5 6 2.5 9 0" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>`
+            }
+        ];
+
+        // Dữ liệu mẫu dự phòng nếu DB trống
         const duLieuMauKhachHang = [
             { id: 1, maKH: 'KH-001', hoTen: 'Nguyễn Văn Anh', soDienThoai: '0988123456', diaChi: 'Cầu Giấy, Hà Nội', hangThanhVien: 'VIP', tongChiTieu: 45800000 },
             { id: 2, maKH: 'KH-002', hoTen: 'Lê Thị Bích', soDienThoai: '0912888999', diaChi: 'Quận 1, TP.HCM', hangThanhVien: 'Vàng', tongChiTieu: 18500000 },
@@ -236,91 +553,318 @@
             { id: 8, maKH: 'KH-008', hoTen: 'Bùi Thanh Tâm', soDienThoai: '0938445566', diaChi: 'Hà Đông, Hà Nội', hangThanhVien: 'Thân thiết', tongChiTieu: 1650000 }
         ];
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getAvatarMap() {
+            try {
+                return JSON.parse(localStorage.getItem(AVATAR_STORAGE_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function saveAvatarForKey(key, avatarIdx) {
+            const map = getAvatarMap();
+            map[key] = avatarIdx;
+            localStorage.setItem(AVATAR_STORAGE_KEY, JSON.stringify(map));
+        }
+
+        function getCustomerAvatarIdx(kh, fallbackIdx = 0) {
+            const map = getAvatarMap();
+            const phoneKey = kh.soDienThoai ? `sdt:${kh.soDienThoai}` : `id:${kh.id}`;
+            if (typeof map[phoneKey] === 'number' && AVATAR_PRESETS[map[phoneKey]]) {
+                return map[phoneKey];
+            }
+            if (typeof map[`id:${kh.id}`] === 'number' && AVATAR_PRESETS[map[`id:${kh.id}`]]) {
+                return map[`id:${kh.id}`];
+            }
+            const seed = Number(kh.id) > 0 ? Number(kh.id) - 1 : fallbackIdx;
+            return Math.abs(seed) % AVATAR_PRESETS.length;
+        }
+
+        function showKhToast(msg) {
+            const toast = document.getElementById('khToast');
+            document.getElementById('khToastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._khToastTimer);
+            window._khToastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
         async function taiDanhSachKhachHang() {
-            const tbody = document.getElementById('danhSachKhachHangTable');
             try {
                 const response = await fetch('/api/KhachHang');
                 if (response.ok) {
                     const data = await response.json();
                     danhSachKhachHangCache = (data && data.length > 0) ? data : duLieuMauKhachHang;
-                    document.getElementById('tongSoKhachHangText').innerText = `Tổng cộng: ${danhSachKhachHangCache.length} khách hàng`;
-                    renderKhachHang(danhSachKhachHangCache);
                 } else {
-                    renderKhachHang(duLieuMauKhachHang);
+                    danhSachKhachHangCache = duLieuMauKhachHang;
                 }
             } catch (error) {
-                renderKhachHang(duLieuMauKhachHang);
+                danhSachKhachHangCache = duLieuMauKhachHang;
             }
+            document.getElementById('tongSoKhachHangText').innerText = `${danhSachKhachHangCache.length} khách hàng`;
+            locKhachHang();
         }
 
         function renderKhachHang(list) {
-            const tbody = document.getElementById('danhSachKhachHangTable');
-            if (!list || list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Không tìm thấy khách hàng nào.</td></tr>`;
+            danhSachHienTai = list || [];
+            const container = document.getElementById('danhSachKhachHangList');
+            if (!danhSachHienTai || danhSachHienTai.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center text-xs text-slate-400">
+                        <i class="fa-regular fa-face-meh text-2xl mb-2 block text-slate-300"></i>
+                        Không tìm thấy khách hàng phù hợp.
+                    </div>`;
                 return;
             }
-            tbody.innerHTML = list.map((kh, idx) => {
-                const ma = kh.maKH || `KH-${String(kh.id || idx + 1).padStart(3, '0')}`;
-                const hang = kh.hangThanhVien || 'Thân thiết';
-                let badgeClass = 'bg-slate-100 text-slate-700';
-                if (hang === 'VIP') badgeClass = 'bg-purple-100 text-purple-700 border border-purple-200';
-                if (hang === 'Vàng') badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
-                if (hang === 'Bạc') badgeClass = 'bg-blue-100 text-blue-700 border border-blue-200';
+
+            // CHỈ HIỂN THỊ AVATAR + TÊN + MÃ KHÁCH HÀNG (ẨN TOÀN BỘ THÔNG TIN CHI TIẾT RA NGOÀI)
+            container.innerHTML = danhSachHienTai.map((kh, idx) => {
+                const ma = escapeHtml(kh.maKH || `KH-${String(kh.id || idx + 1).padStart(3, '0')}`);
+                const ten = escapeHtml(kh.hoTen || 'Khách hàng');
+                const avatarIdx = getCustomerAvatarIdx(kh, idx);
+                const avatarSvg = AVATAR_PRESETS[avatarIdx].svg;
+                const isSelected = selectedKhachHangId === kh.id;
 
                 return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-4 font-bold text-blue-600">${ma}</td>
-                        <td class="p-4 font-bold text-slate-900 flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center text-xs">
-                                ${kh.hoTen ? kh.hoTen.substring(0, 2).toUpperCase() : 'KH'}
+                    <button type="button" onclick="chonKhachHang(${kh.id})"
+                        class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 kh-item ${isSelected ? 'kh-item-active' : ''}">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm ring-2 ${isSelected ? 'ring-blue-500' : 'ring-slate-100'}">
+                                ${avatarSvg}
                             </div>
-                            <span>${kh.hoTen}</span>
-                        </td>
-                        <td class="p-4 font-semibold text-slate-700">${kh.soDienThoai}</td>
-                        <td class="p-4 text-slate-600">${kh.diaChi || 'Hà Nội'}</td>
-                        <td class="p-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
-                                ${hang}
-                            </span>
-                        </td>
-                        <td class="p-4 text-right font-extrabold text-blue-600">${Number(kh.tongChiTieu || 0).toLocaleString('vi-VN')}đ</td>
-                        <td class="p-4 text-center flex items-center justify-center gap-2">
-                            <button onclick='xemHoSoKhach(${JSON.stringify(kh)})' class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition">Xem hồ sơ</button>
-                            <button onclick="xoaKhachHang(${kh.id}, '${kh.hoTen}')" class="text-red-500 hover:text-red-700 px-2 py-1 rounded-lg text-xs font-bold hover:bg-red-50 transition" title="Xóa khách hàng">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </td>
-                    </tr>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold ${isSelected ? 'text-blue-600' : 'text-slate-900'} truncate">${ten}</div>
+                                <div class="text-[11px] font-semibold text-slate-400 mt-0.5">${ma}</div>
+                            </div>
+                        </div>
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-xs ${isSelected ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300'}">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </span>
+                    </button>
                 `;
             }).join('');
         }
 
         function locKhachHang() {
-            const keyword = document.getElementById('timKiemKhachHangInput').value.toLowerCase().trim();
-            const ketQua = danhSachKhachHangCache.filter(k => 
-                (k.hoTen && k.hoTen.toLowerCase().includes(keyword)) ||
-                (k.soDienThoai && k.soDienThoai.toLowerCase().includes(keyword)) ||
-                (k.maKH && k.maKH.toLowerCase().includes(keyword)) ||
-                (k.diaChi && k.diaChi.toLowerCase().includes(keyword))
-            );
+            const inputEl = document.getElementById('timKiemKhachHangInput');
+            const keyword = (inputEl ? inputEl.value : '').toLowerCase().trim();
+            const ketQua = !keyword
+                ? danhSachKhachHangCache
+                : danhSachKhachHangCache.filter(k =>
+                    (k.hoTen && k.hoTen.toLowerCase().includes(keyword)) ||
+                    (k.maKH && k.maKH.toLowerCase().includes(keyword)) ||
+                    (k.soDienThoai && k.soDienThoai.toLowerCase().includes(keyword)) ||
+                    (k.diaChi && k.diaChi.toLowerCase().includes(keyword))
+                );
             renderKhachHang(ketQua);
         }
 
-        function xemHoSoKhach(kh) {
-            document.getElementById('hoso_Avatar').innerText = kh.hoTen ? kh.hoTen.substring(0, 2).toUpperCase() : 'KH';
-            document.getElementById('hoso_Ten').innerText = kh.hoTen;
-            document.getElementById('hoso_Hang').innerText = `Hạng thành viên: ${kh.hangThanhVien || 'Thân thiết'}`;
-            document.getElementById('hoso_Sdt').innerText = kh.soDienThoai;
-            document.getElementById('hoso_DiaChi').innerText = kh.diaChi || 'Hà Nội';
-            document.getElementById('hoso_TongChiTieu').innerText = `${Number(kh.tongChiTieu || 0).toLocaleString('vi-VN')} đ`;
-            document.getElementById('modalHoSoKhach').classList.remove('hidden');
+        function getHangBadgeClass(hang) {
+            if (hang === 'VIP') return 'bg-purple-100 text-purple-700 border border-purple-200';
+            if (hang === 'Vàng') return 'bg-amber-100 text-amber-800 border border-amber-200';
+            if (hang === 'Bạc') return 'bg-blue-100 text-blue-700 border border-blue-200';
+            return 'bg-slate-100 text-slate-700 border border-slate-200';
         }
 
-        function dongModalHoSo() {
-            document.getElementById('modalHoSoKhach').classList.add('hidden');
+        function getDacQuyenMacDinh(hang) {
+            const h = (hang || '').toLowerCase();
+            if (h === 'vip') return { giam: 15, items: ['Giảm 15% tổng giá trị hóa đơn bảo dưỡng & sửa chữa', 'Miễn phí rửa xe bọt tuyết & hút bụi nội thất', 'Ưu tiên phục vụ tại khoang sửa chữa không cần chờ'] };
+            if (h === 'vàng' || h === 'gold') return { giam: 10, items: ['Giảm 10% tiền công dịch vụ & phụ tùng', 'Miễn phí kiểm tra tổng quát 30 hạng mục an toàn', 'Ưu tiên nhận xe giờ cao điểm'] };
+            if (h === 'bạc' || h === 'silver') return { giam: 5, items: ['Giảm 5% tiền công dịch vụ bảo dưỡng', 'Tích lũy điểm thưởng & ưu đãi sinh nhật', 'Theo dõi Sổ bảo dưỡng điện tử XML'] };
+            return { giam: 2, items: ['Tích lũy điểm thưởng mỗi lần bảo dưỡng tại gara', 'Theo dõi Sổ bảo dưỡng điện tử XML minh bạch', 'Nhận nhắc lịch bảo dưỡng định kỳ tự động'] };
+        }
+
+        async function chonKhachHang(id) {
+            const kh = danhSachKhachHangCache.find(k => k.id === id);
+            if (!kh) return;
+
+            selectedKhachHangId = id;
+            renderKhachHang(danhSachHienTai);
+
+            document.getElementById('hoSoEmptyState').classList.add('hidden');
+            const panel = document.getElementById('hoSoChiTietPanel');
+            panel.classList.remove('hidden');
+            panel.classList.remove('kh-detail-fade');
+            void panel.offsetWidth;
+            panel.classList.add('kh-detail-fade');
+            document.getElementById('detail_AvatarPickerBar').classList.add('hidden');
+
+            const ma = kh.maKH || `KH-${String(kh.id).padStart(3, '0')}`;
+            const hang = kh.hangThanhVien || 'Thân thiết';
+            const avatarIdx = getCustomerAvatarIdx(kh);
+
+            document.getElementById('detail_Avatar').innerHTML = AVATAR_PRESETS[avatarIdx].svg;
+            document.getElementById('detail_MaKH').innerText = ma;
+            const badgeEl = document.getElementById('detail_HangBadge');
+            badgeEl.innerText = `Hạng ${hang}`;
+            badgeEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getHangBadgeClass(hang)}`;
+
+            document.getElementById('detail_HoTen').innerText = kh.hoTen || 'Chưa rõ tên';
+            document.getElementById('detail_NgayTao').innerText = kh.ngayTao
+                ? `Tham gia từ ${new Date(kh.ngayTao).toLocaleDateString('vi-VN')}`
+                : 'Khách hàng hệ thống AutoCare Pro';
+
+            document.getElementById('detail_TongChiTieu').innerText = `${Number(kh.tongChiTieu || 0).toLocaleString('vi-VN')} đ`;
+            document.getElementById('detail_Sdt').innerText = kh.soDienThoai || 'Chưa cập nhật';
+            document.getElementById('detail_Email').innerText = kh.email || 'Chưa cập nhật';
+            document.getElementById('detail_DiaChi').innerText = kh.diaChi || 'Chưa cập nhật';
+
+            const btnXoa = document.getElementById('detail_BtnXoa');
+            btnXoa.onclick = () => xoaKhachHang(kh.id, kh.hoTen);
+
+            // Render mặc định số xe/đặc quyền trước khi API trả về
+            const fallbackDq = getDacQuyenMacDinh(hang);
+            document.getElementById('detail_SoXe').innerText = '...';
+            document.getElementById('detail_SoLuot').innerText = '...';
+            document.getElementById('detail_GiamGiaChip').innerText = `Giảm ${fallbackDq.giam}%`;
+            document.getElementById('detail_DacQuyenList').innerHTML = fallbackDq.items
+                .map(t => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>${escapeHtml(t)}</span></li>`)
+                .join('');
+
+            renderDetailAvatarChoices(kh);
+
+            // Tải thêm danh sách xe & lịch sử sửa chữa từ Portal API
+            const xeBox = document.getElementById('detail_XeVaLichSuBox');
+            xeBox.innerHTML = `<div class="text-slate-400 py-3 text-center"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tải danh sách xe &amp; lịch sử sửa chữa...</div>`;
+
+            try {
+                if (kh.soDienThoai) {
+                    const res = await fetch(`/api/KhachHang/thong-tin-portal/${encodeURIComponent(kh.soDienThoai)}`);
+                    if (res.ok) {
+                        const portal = await res.json();
+                        if (selectedKhachHangId !== id) return; // Tránh race condition khi click nhanh
+
+                        const dsXe = portal.danhSachXe || [];
+                        const ls = portal.lichSuSuaChua || [];
+                        document.getElementById('detail_SoXe').innerText = `${dsXe.length} xe`;
+                        document.getElementById('detail_SoLuot').innerText = `${portal.tongSoLanDichVu ?? ls.length} lượt`;
+                        if (portal.phanTramGiamGia != null) {
+                            document.getElementById('detail_GiamGiaChip').innerText = `Giảm ${portal.phanTramGiamGia}%`;
+                        }
+                        if (portal.dacQuyen && portal.dacQuyen.length > 0) {
+                            document.getElementById('detail_DacQuyenList').innerHTML = portal.dacQuyen.slice(0, 3)
+                                .map(t => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>${escapeHtml(t)}</span></li>`)
+                                .join('');
+                        }
+
+                        let html = '';
+                        if (dsXe.length > 0) {
+                            html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` + dsXe.map(x => `
+                                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="font-extrabold text-blue-600 text-xs">${escapeHtml(x.bienSoXe)}</div>
+                                        <div class="text-[11px] font-semibold text-slate-700">${escapeHtml(x.hangXe)} ${escapeHtml(x.dongXe)} (${x.namSanXuat || 2022})</div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">
+                                        ${Number(x.soOdo || 0).toLocaleString('vi-VN')} km
+                                    </span>
+                                </div>
+                            `).join('') + `</div>`;
+                        } else {
+                            html += `<div class="p-3 rounded-xl bg-white border border-dashed border-slate-200 text-slate-400 text-center">Khách hàng chưa có xe nào được tiếp nhận trong hệ thống.</div>`;
+                        }
+
+                        if (ls.length > 0) {
+                            html += `<div class="pt-1 space-y-2">` + ls.slice(0, 3).map(l => `
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <span class="font-bold text-slate-800">${escapeHtml(l.maLenh)}</span>
+                                        <span class="text-slate-400 mx-1">•</span>
+                                        <span class="text-slate-600">${escapeHtml(l.hangMucDichVu || 'Bảo dưỡng định kỳ')}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-blue-600">${Number(l.tongTien || 0).toLocaleString('vi-VN')}đ</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(l.trangThai)}</span>
+                                    </div>
+                                </div>
+                            `).join('') + `</div>`;
+                        }
+
+                        xeBox.innerHTML = html;
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Fallback bên dưới
+            }
+
+            if (selectedKhachHangId === id) {
+                document.getElementById('detail_SoXe').innerText = '0 xe';
+                document.getElementById('detail_SoLuot').innerText = '0 lượt';
+                xeBox.innerHTML = `<div class="p-3 rounded-xl bg-white border border-dashed border-slate-200 text-slate-400 text-center">Chưa có dữ liệu xe hoặc lệnh sửa chữa gắn với khách hàng này.</div>`;
+            }
+        }
+
+        function renderDetailAvatarChoices(kh) {
+            const currentIdx = getCustomerAvatarIdx(kh);
+            const box = document.getElementById('detail_AvatarOptions');
+            box.innerHTML = AVATAR_PRESETS.map((av, idx) => `
+                <button type="button" onclick="doiAvatarKhachHang(${idx})" title="${escapeHtml(av.name)}"
+                    class="w-10 h-10 rounded-xl overflow-hidden border-2 transition ${idx === currentIdx ? 'border-blue-600 ring-2 ring-blue-500/30 scale-105' : 'border-slate-200 hover:border-blue-400'}">
+                    ${av.svg}
+                </button>
+            `).join('');
+        }
+
+        function toggleDoiAvatar() {
+            document.getElementById('detail_AvatarPickerBar').classList.toggle('hidden');
+        }
+
+        function doiAvatarKhachHang(idx) {
+            const kh = danhSachKhachHangCache.find(k => k.id === selectedKhachHangId);
+            if (!kh) return;
+            const phoneKey = kh.soDienThoai ? `sdt:${kh.soDienThoai}` : `id:${kh.id}`;
+            saveAvatarForKey(phoneKey, idx);
+            saveAvatarForKey(`id:${kh.id}`, idx);
+            document.getElementById('detail_Avatar').innerHTML = AVATAR_PRESETS[idx].svg;
+            renderDetailAvatarChoices(kh);
+            renderKhachHang(danhSachHienTai);
+            showKhToast(`Đã đổi avatar sang mẫu "${AVATAR_PRESETS[idx].name}"`);
+        }
+
+        function thuGonHoSo() {
+            selectedKhachHangId = null;
+            document.getElementById('hoSoChiTietPanel').classList.add('hidden');
+            document.getElementById('hoSoEmptyState').classList.remove('hidden');
+            renderKhachHang(danhSachHienTai);
+        }
+
+        function saoChepSdt() {
+            const sdt = document.getElementById('detail_Sdt').innerText;
+            if (!sdt || sdt === '...') return;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(sdt).then(() => showKhToast(`Đã sao chép SĐT: ${sdt}`));
+            } else {
+                showKhToast(`SĐT: ${sdt}`);
+            }
+        }
+
+        function renderModalAvatarChoices() {
+            const box = document.getElementById('modal_AvatarChoices');
+            box.innerHTML = AVATAR_PRESETS.map((av, idx) => `
+                <button type="button" onclick="chonModalAvatar(${idx})" title="${escapeHtml(av.name)}"
+                    class="w-10 h-10 rounded-xl overflow-hidden border-2 transition ${idx === selectedModalAvatarIdx ? 'border-blue-600 ring-2 ring-blue-500/30 scale-105' : 'border-slate-200 hover:border-blue-400'}">
+                    ${av.svg}
+                </button>
+            `).join('');
+        }
+
+        function chonModalAvatar(idx) {
+            selectedModalAvatarIdx = idx;
+            renderModalAvatarChoices();
         }
 
         function moModalThemKhachHang() {
+            selectedModalAvatarIdx = danhSachKhachHangCache.length % AVATAR_PRESETS.length;
+            renderModalAvatarChoices();
             document.getElementById('modalThemKhachHang').classList.remove('hidden');
         }
 
@@ -329,9 +873,10 @@
         }
 
         async function luuKhachHangMoi() {
+            const sdt = document.getElementById('kh_SoDienThoai').value.trim();
             const payload = {
                 hoTen: document.getElementById('kh_HoTen').value.trim(),
-                soDienThoai: document.getElementById('kh_SoDienThoai').value.trim(),
+                soDienThoai: sdt,
                 email: document.getElementById('kh_Email').value.trim(),
                 diaChi: document.getElementById('kh_DiaChi').value.trim() || 'Hà Nội',
                 hangThanhVien: document.getElementById('kh_Hang').value,
@@ -345,9 +890,14 @@
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
+                    if (sdt) saveAvatarForKey(`sdt:${sdt}`, selectedModalAvatarIdx);
                     alert('✅ Đã thêm khách hàng mới vào SQL Server thành công!');
                     dongModalThemKhachHang();
-                    taiDanhSachKhachHang();
+                    document.getElementById('kh_HoTen').value = '';
+                    document.getElementById('kh_SoDienThoai').value = '';
+                    document.getElementById('kh_Email').value = '';
+                    document.getElementById('kh_DiaChi').value = '';
+                    await taiDanhSachKhachHang();
                 } else {
                     alert('Lỗi: ' + await res.text());
                 }
@@ -361,8 +911,9 @@
             try {
                 const res = await fetch(`/api/KhachHang/${id}`, { method: 'DELETE' });
                 if (res.ok) {
+                    if (selectedKhachHangId === id) thuGonHoSo();
                     alert('✅ Đã xóa khách hàng thành công!');
-                    taiDanhSachKhachHang();
+                    await taiDanhSachKhachHang();
                 }
             } catch (err) {
                 alert('Lỗi kết nối máy chủ!');
@@ -373,4 +924,5 @@
     </script>
     <script src="/assets/theme-toggle.js"></script>
 </body>
+
 </html>
