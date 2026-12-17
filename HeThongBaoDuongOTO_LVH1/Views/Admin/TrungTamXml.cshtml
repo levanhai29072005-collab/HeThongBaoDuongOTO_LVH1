@@ -16,6 +16,51 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-mono-code { font-family: 'Fira Code', monospace; }
+
+        .xml-nav-card {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        .xml-nav-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .xml-nav-card.active-blue {
+            border-color: #2563eb !important;
+            background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, #ffffff 100%);
+            box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.22);
+        }
+        .xml-nav-card.active-emerald {
+            border-color: #059669 !important;
+            background: linear-gradient(135deg, rgba(236, 253, 245, 0.95) 0%, #ffffff 100%);
+            box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.22);
+        }
+        .xml-nav-card.active-purple {
+            border-color: #7c3aed !important;
+            background: linear-gradient(135deg, rgba(245, 243, 255, 0.95) 0%, #ffffff 100%);
+            box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.22);
+        }
+
+        html.dark .xml-nav-card.active-blue {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.22) 0%, #111e38 100%) !important;
+            border-color: #3b82f6 !important;
+        }
+        html.dark .xml-nav-card.active-emerald {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, #111e38 100%) !important;
+            border-color: #10b981 !important;
+        }
+        html.dark .xml-nav-card.active-purple {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, #111e38 100%) !important;
+            border-color: #8b5cf6 !important;
+        }
+        html.dark .xml-subbox {
+            background-color: #0d182e !important;
+            border-color: #1e2f50 !important;
+        }
+        html.dark .xml-step-card {
+            background-color: #111e38 !important;
+            border-color: #1e2f50 !important;
+        }
     </style>
 </head>
 
@@ -80,14 +125,14 @@
     <!-- KHU VỰC CHÍNH (MAIN CONTENT) -->
     <main class="flex-1 flex flex-col h-full overflow-hidden">
         <!-- TOP HEADER -->
-        <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
+        <header class="h-16 bg-white border-b border-slate-200 px-6 lg:px-8 flex items-center justify-between flex-shrink-0">
             <div class="flex items-center gap-3">
-                <div class="p-2 bg-blue-50 text-blue-600 rounded-lg text-lg">
+                <div class="p-2 bg-blue-50 text-blue-600 rounded-xl border border-blue-100 text-lg">
                     <i class="fa-solid fa-network-wired"></i>
                 </div>
                 <div>
-                    <h2 class="font-extrabold text-slate-800 text-lg">Trung Tâm Quản Trị & Nghiên Cứu Công Nghệ XML</h2>
-                    <p class="text-xs text-slate-500">Tích hợp chuẩn XSD Validation, Chuyển đổi XSLT và Truy vấn dữ liệu XPath</p>
+                    <h2 class="font-extrabold text-slate-800 text-lg leading-tight">Trung Tâm Quản Trị &amp; Công Nghệ XML</h2>
+                    <p class="text-[11px] text-slate-500">Chuyển đổi XSLT, Xác thực lược đồ XSD &amp; Truy vấn dữ liệu XPath</p>
                 </div>
             </div>
 
@@ -122,303 +167,345 @@
         </header>
 
         <!-- NỘI DUNG CUỘN (SCROLLABLE AREA) -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6">
+        <div class="flex-1 overflow-y-auto p-6 space-y-5">
 
-            <!-- 3 CARD TỔNG QUAN VỀ 3 CÔNG NGHỆ XML -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Card 1 -->
-                <div onclick="switchTab('tab-hoadon')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-500 hover:shadow-md cursor-pointer transition relative group">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-xl font-bold">
-                            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <!-- BỘ 3 CARD CHUYỂN MODULE TRỰC QUAN (GỘP THANH ĐIỀU HƯỚNG GỌN GÀNG, ĐƯA WORKSPACE LÊN TRÊN) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Card Module 1 -->
+                <button id="btnTab-hoadon" type="button" onclick="switchTab('tab-hoadon')"
+                    class="xml-nav-card active-blue text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer">
+                    <div class="flex items-center justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-base">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 block">Module 1</span>
+                                <h3 class="font-bold text-slate-800 text-sm leading-tight">Hóa Đơn &amp; XSLT</h3>
+                            </div>
                         </div>
-                        <span class="text-xs font-bold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg border border-blue-200">XSLT 1.0</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md border border-blue-200">XSLT 1.0</span>
                     </div>
-                    <h3 class="font-bold text-slate-800 text-base mb-1">1. Hóa Đơn Điện Tử XML</h3>
-                    <p class="text-xs text-slate-500 mb-3">Xuất dữ liệu hóa đơn XML chuẩn và biến đổi giao diện in ấn chuyên nghiệp bằng XSLT.</p>
-                    <div class="text-xs font-semibold text-blue-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Khám phá module <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
-                </div>
-
-                <!-- Card 2 -->
-                <div onclick="switchTab('tab-phutung')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-500 hover:shadow-md cursor-pointer transition relative group">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl font-bold">
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </div>
-                        <span class="text-xs font-bold px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-200">XSD Schema</span>
-                    </div>
-                    <h3 class="font-bold text-slate-800 text-base mb-1">2. Kho Phụ Tùng & XSD</h3>
-                    <p class="text-xs text-slate-500 mb-3">Xác thực tính toàn vẹn của dữ liệu bằng XML Schema trước khi Import vào SQL Server.</p>
-                    <div class="text-xs font-semibold text-emerald-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Khám phá module <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div onclick="switchTab('tab-sobaoduong')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-purple-500 hover:shadow-md cursor-pointer transition relative group">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-xl font-bold">
-                            <i class="fa-solid fa-magnifying-glass-chart"></i>
-                        </div>
-                        <span class="text-xs font-bold px-2.5 py-1 bg-purple-50 text-purple-700 rounded-lg border border-purple-200">XPath Engine</span>
-                    </div>
-                    <h3 class="font-bold text-slate-800 text-base mb-1">3. Sổ Bảo Dưỡng & XPath</h3>
-                    <p class="text-xs text-slate-500 mb-3">Đóng gói hồ sơ xe theo XML và sử dụng biểu thức XPath để truy vấn, lọc lịch sử xe linh hoạt.</p>
-                    <div class="text-xs font-semibold text-purple-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Khám phá module <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- THANH ĐIỀU HƯỚNG TABS -->
-            <div class="flex items-center border-b border-slate-200 bg-white px-6 rounded-t-2xl pt-2">
-                <button id="btnTab-hoadon" onclick="switchTab('tab-hoadon')" class="tab-btn px-6 py-4 text-sm font-bold text-blue-600 border-b-2 border-blue-600 flex items-center gap-2">
-                    <i class="fa-solid fa-file-invoice"></i> Module 1: Hóa Đơn & XSLT
+                    <p class="text-[11px] text-slate-500 line-clamp-1">Kết xuất XML lệnh sửa chữa &amp; biến đổi phiếu in bằng <code class="font-mono">MauHoaDon.xslt</code>.</p>
                 </button>
-                <button id="btnTab-phutung" onclick="switchTab('tab-phutung')" class="tab-btn px-6 py-4 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2">
-                    <i class="fa-solid fa-boxes-stacked"></i> Module 2: Nhập Kho & XSD Schema
+
+                <!-- Card Module 2 -->
+                <button id="btnTab-phutung" type="button" onclick="switchTab('tab-phutung')"
+                    class="xml-nav-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer">
+                    <div class="flex items-center justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-base">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 block">Module 2</span>
+                                <h3 class="font-bold text-slate-800 text-sm leading-tight">Kho Phụ Tùng &amp; XSD</h3>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">XSD Schema</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 line-clamp-1">Kiểm định dữ liệu bằng <code class="font-mono">PhuTungSchema.xsd</code> trước khi nạp SQL.</p>
                 </button>
-                <button id="btnTab-sobaoduong" onclick="switchTab('tab-sobaoduong')" class="tab-btn px-6 py-4 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2">
-                    <i class="fa-solid fa-book-bookmark"></i> Module 3: Sổ Bảo Dưỡng & XPath
+
+                <!-- Card Module 3 -->
+                <button id="btnTab-sobaoduong" type="button" onclick="switchTab('tab-sobaoduong')"
+                    class="xml-nav-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer">
+                    <div class="flex items-center justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-base">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 block">Module 3</span>
+                                <h3 class="font-bold text-slate-800 text-sm leading-tight">Sổ Bảo Dưỡng &amp; XPath</h3>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 bg-purple-50 text-purple-700 rounded-md border border-purple-200">XPath Engine</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 line-clamp-1">Đóng gói hồ sơ xe XML &amp; truy vấn lọc nút dữ liệu với XPath.</p>
                 </button>
             </div>
 
             <!-- ======================================================== -->
-            <!-- TAB 1: HÓA ĐƠN ĐIỆN TỬ & XSLT TRANSFORMATION -->
+            <!-- MODULE 1: HÓA ĐƠN ĐIỆN TỬ & XSLT TRANSFORMATION -->
             <!-- ======================================================== -->
-            <div id="tab-hoadon" class="tab-content bg-white p-6 rounded-b-2xl border border-slate-200 border-t-0 shadow-sm space-y-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-blue-50/60 p-4 rounded-xl border border-blue-100">
-                    <div>
-                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                            Biến đổi Hóa Đơn XML thành HTML in ấn bằng XSLT (Extensible Stylesheet Language Transformations)
-                        </h4>
-                        <p class="text-xs text-slate-500 mt-1">Dữ liệu từ CSDL SQL Server được đóng gói thành tài liệu XML phân cấp chuẩn và áp dụng <code class="bg-blue-100 text-blue-800 px-1 py-0.5 rounded">MauHoaDon.xslt</code> để xuất ra phiếu in sắc nét.</p>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <a href="/api/xml/hoadon/mau-xslt" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+            <section id="tab-hoadon" class="tab-content bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Thanh điều khiển trên cùng của Module 1 -->
+                <div class="p-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1.5 flex-shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">Biến đổi Hóa Đơn XML thành HTML in ấn bằng XSLT</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">CSDL SQL Server đóng gói thành cây XML chuẩn và áp dụng <code class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-mono text-[11px]">MauHoaDon.xslt</code>.</p>
+                            </div>
+                        </div>
+                        <a href="/api/xml/hoadon/mau-xslt" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm flex-shrink-0 w-fit">
                             <i class="fa-solid fa-file-code text-blue-600"></i> Xem File MauHoaDon.xslt
                         </a>
                     </div>
-                </div>
 
-                <!-- Thao tác chọn lệnh sửa chữa -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Chọn Lệnh Sửa Chữa Cần Xuất Hóa Đơn XML:</label>
-                        <select id="selectLenhHoaDon" class="w-full bg-white border border-slate-300 text-slate-800 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                            <option value="">Đang tải danh sách lệnh sửa chữa...</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="xuatXmlHoaDon()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2 shadow">
-                            <i class="fa-solid fa-download text-amber-400"></i> Tải File XML
-                        </button>
-                        <button onclick="inHoaDonXslt()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-blue-500/30">
-                            <i class="fa-solid fa-print"></i> In Hóa Đơn (XSLT)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- PREVIEW CODE XML & MÔ TẢ -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <div class="bg-slate-800 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-mono">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-code text-blue-400"></i> Cấu trúc XML Hóa Đơn</span>
-                            <span class="text-slate-400">UTF-8 XML Document</span>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                        <div class="lg:col-span-7">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Chọn Lệnh Sửa Chữa Cần Xuất Hóa Đơn XML</label>
+                            <select id="selectLenhHoaDon" class="w-full bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Đang tải danh sách lệnh sửa chữa...</option>
+                            </select>
                         </div>
-                        <pre id="previewXmlHoaDon" class="p-4 bg-slate-900 text-emerald-400 text-xs font-mono-code overflow-x-auto h-80 leading-relaxed">&lt;!-- Chọn một lệnh sửa chữa phía trên để xem trước cấu trúc XML --&gt;</pre>
+                        <div class="lg:col-span-5 flex items-center gap-2.5 lg:pt-5">
+                            <button onclick="xuatXmlHoaDon()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-download text-amber-400"></i> Tải File XML
+                            </button>
+                            <button onclick="inHoaDonXslt()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-blue-500/25">
+                                <i class="fa-solid fa-print"></i> In Hóa Đơn (XSLT)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khu vực Code Preview + Luồng xử lý -->
+                <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 border border-slate-200 rounded-xl overflow-hidden flex flex-col">
+                        <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-mono border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="flex gap-1.5 mr-1">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                                </span>
+                                <i class="fa-solid fa-code text-blue-400"></i>
+                                <span>Cấu trúc XML Hóa Đơn</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-slate-400 text-[11px]">UTF-8</span>
+                                <button type="button" onclick="saoChepXmlHoaDon()" class="text-[11px] text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded transition">
+                                    <i class="fa-regular fa-copy mr-1"></i>Copy
+                                </button>
+                            </div>
+                        </div>
+                        <pre id="previewXmlHoaDon" class="p-4 bg-slate-950 text-emerald-400 text-xs font-mono-code overflow-auto h-[370px] leading-relaxed">&lt;!-- Chọn một lệnh sửa chữa phía trên để xem trước cấu trúc XML --&gt;</pre>
                     </div>
 
-                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between">
-                        <div>
-                            <h5 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-blue-600"></i> Nguyên lý hoạt động của Module XSLT:
+                    <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+                        <div class="xml-subbox border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3 flex-1">
+                            <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-blue-600"></i> Quy trình chuyển đổi XSLT
                             </h5>
-                            <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
-                                <li class="flex items-start gap-2">
-                                    <span class="text-blue-500 font-bold">1.</span>
-                                    <span><strong>Backend (.NET):</strong> Sử dụng <code>System.Xml.Linq.XDocument</code> để tạo cây XML chuẩn hóa chứa đầy đủ thông tin: Thông tin gara, Chủ xe, Xe (Biển số, số khung, ODO), Chi tiết vật tư và tiền công thợ.</span>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <span class="text-blue-500 font-bold">2.</span>
-                                    <span><strong>Bộ biến đổi (XslCompiledTransform):</strong> Nạp file <code>MauHoaDon.xslt</code> và thực hiện ánh xạ các thẻ XML (như <code>&lt;HoaDonDienTu&gt;</code>, <code>&lt;ChiTietDichVu&gt;</code>) sang cấu trúc bảng HTML hoàn chỉnh.</span>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <span class="text-blue-500 font-bold">3.</span>
-                                    <span><strong>In ấn:</strong> Tách biệt hoàn toàn phần lưu trữ dữ liệu (XML) và phần hiển thị giao diện (XSLT/HTML), đảm bảo tuân thủ tiêu chuẩn hóa đơn điện tử không phụ thuộc vào hệ thống bên thứ ba.</span>
-                                </li>
-                            </ul>
+                            <div class="space-y-2.5 text-xs text-slate-600">
+                                <div class="xml-step-card p-3 bg-white rounded-xl border border-slate-200 flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">1</span>
+                                    <div>
+                                        <strong class="text-slate-800 block mb-0.5">Đóng gói cây XML (.NET)</strong>
+                                        Dùng <code>System.Xml.Linq.XDocument</code> tổng hợp Chủ xe, Biển số, ODO, Vật tư &amp; Công thợ từ SQL Server.
+                                    </div>
+                                </div>
+                                <div class="xml-step-card p-3 bg-white rounded-xl border border-slate-200 flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">2</span>
+                                    <div>
+                                        <strong class="text-slate-800 block mb-0.5">Biên dịch XslCompiledTransform</strong>
+                                        Nạp tệp <code>MauHoaDon.xslt</code> ánh xạ các thẻ <code>&lt;HoaDonDienTu&gt;</code>, <code>&lt;ChiTietDichVu&gt;</code> sang HTML chuẩn.
+                                    </div>
+                                </div>
+                                <div class="xml-step-card p-3 bg-white rounded-xl border border-slate-200 flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">3</span>
+                                    <div>
+                                        <strong class="text-slate-800 block mb-0.5">Tách biệt Dữ liệu &amp; Giao diện</strong>
+                                        Lưu trữ chuẩn hóa bằng XML, xuất bản in sắc nét không phụ thuộc phần mềm ngoài.
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="mt-4 p-3 bg-blue-100/50 border border-blue-200 rounded-lg text-xs text-blue-800 font-medium">
-                            💡 Bạn có thể bấm <strong>"In Hóa Đơn (XSLT)"</strong> để xem trang hóa đơn tự động render bằng XSLT có tem xác thực XML điện tử.
+                        <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
+                            <i class="fa-solid fa-lightbulb text-blue-600 mt-0.5"></i>
+                            <span>Bấm <strong>"In Hóa Đơn (XSLT)"</strong> để mở trang hóa đơn tự động render kèm tem xác thực XML điện tử.</span>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- ======================================================== -->
-            <!-- TAB 2: KHO PHỤ TÙNG & XSD SCHEMA VALIDATION -->
+            <!-- MODULE 2: KHO PHỤ TÙNG & XSD SCHEMA VALIDATION -->
             <!-- ======================================================== -->
-            <div id="tab-phutung" class="tab-content hidden bg-white p-6 rounded-b-2xl border border-slate-200 border-t-0 shadow-sm space-y-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-emerald-50/60 p-4 rounded-xl border border-emerald-100">
-                    <div>
-                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                            Kiểm tra tính hợp lệ của dữ liệu bằng XML Schema Definition (XSD)
-                        </h4>
-                        <p class="text-xs text-slate-500 mt-1">Hệ thống áp dụng tệp lược đồ <code class="bg-emerald-100 text-emerald-800 px-1 py-0.5 rounded">PhuTungSchema.xsd</code> để kiểm tra định dạng mã SKU, số lượng tồn kho >= 0, đơn giá > 0 trước khi nạp vào CSDL SQL Server.</p>
+            <section id="tab-phutung" class="tab-content hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 mt-1.5 flex-shrink-0"></span>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Kiểm tra hợp lệ dữ liệu kho bằng XML Schema (XSD)</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Xác thực <code class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono text-[11px]">PhuTungSchema.xsd</code> về mã SKU, tồn kho &amp; đơn giá trước khi ghi vào SQL Server.</p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <a href="/api/xml/phutung/schema-xsd" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                        <a href="/api/xml/phutung/schema-xsd" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-code text-emerald-600"></i> Tải PhuTungSchema.xsd
                         </a>
-                        <a href="/api/xml/phutung/mau-xml" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                        <a href="/api/xml/phutung/mau-xml" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-file-arrow-down text-blue-600"></i> Tải MauPhuTungImport.xml
                         </a>
-                        <a href="/api/xml/phutung/export-xml" target="_blank" class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5 shadow-sm">
+                        <a href="/api/xml/phutung/export-xml" target="_blank" class="px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-file-export"></i> Xuất XML Kho Hiện Tại
                         </a>
                     </div>
                 </div>
 
                 <!-- KHU VỰC IMPORT & VALIDATE -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Form Upload / Paste XML -->
-                    <div class="space-y-4">
-                        <div class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 text-center bg-slate-50 transition cursor-pointer" onclick="document.getElementById('fileXmlInput').click()">
+                <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Cột trái: Nạp file / dán code XML -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="xml-subbox border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 bg-slate-50 transition cursor-pointer flex items-center gap-4" onclick="document.getElementById('fileXmlInput').click()">
                             <input type="file" id="fileXmlInput" accept=".xml" class="hidden" onchange="xuLyChonFileXml(event)">
-                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                            <div class="w-11 h-11 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 text-lg">
                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
-                            <p class="text-xs font-bold text-slate-700" id="fileNameDisplay">Nhấp để chọn file XML phụ tùng từ máy tính</p>
-                            <p class="text-[11px] text-slate-400 mt-1">Hỗ trợ định dạng chuẩn .xml tuân theo PhuTungSchema.xsd</p>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-700 truncate" id="fileNameDisplay">Nhấp để chọn file XML phụ tùng từ máy tính</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Hỗ trợ tệp chuẩn .xml tuân thủ PhuTungSchema.xsd</p>
+                            </div>
                         </div>
 
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold text-slate-700 uppercase">Hoặc dán nội dung XML vào đây:</label>
-                                <button onclick="dienMauXmlTest()" class="text-xs text-blue-600 hover:underline font-semibold">
+                                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Nội dung XML đầu vào</label>
+                                <button onclick="dienMauXmlTest()" class="text-xs text-blue-600 hover:underline font-semibold flex items-center gap-1">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i> Dán mẫu XML chuẩn
                                 </button>
                             </div>
-                            <textarea id="txtRawXml" rows="8" class="w-full bg-slate-900 text-emerald-400 text-xs font-mono-code p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="&lt;DanhSachPhuTung xmlns=&quot;http://autocarepro.vn/xml/phutung&quot;&gt;...&lt;/DanhSachPhuTung&gt;"></textarea>
+                            <textarea id="txtRawXml" rows="10" class="w-full bg-slate-950 text-emerald-400 text-xs font-mono-code p-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed" placeholder="&lt;DanhSachPhuTung xmlns=&quot;http://autocarepro.vn/xml/phutung&quot;&gt;...&lt;/DanhSachPhuTung&gt;"></textarea>
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <button onclick="thucHienImportXml()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30">
+                            <button onclick="thucHienImportXml()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-emerald-500/25">
                                 <i class="fa-solid fa-check-double"></i> Xác Thực XSD &amp; Nhập Vào SQL Server
                             </button>
-                            <button onclick="dienLoiXmlTest()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 px-3 rounded-xl text-xs transition" title="Test trường hợp XML vi phạm XSD Schema">
-                                <i class="fa-solid fa-triangle-exclamation"></i> Thử Dữ Liệu Lỗi XSD
+                            <button onclick="dienLoiXmlTest()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-2.5 px-3.5 rounded-xl text-xs transition flex items-center gap-1.5" title="Test trường hợp XML vi phạm XSD Schema">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Thử Lỗi XSD
                             </button>
                         </div>
                     </div>
 
-                    <!-- Bảng hiển thị kết quả kiểm tra XSD -->
-                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between">
+                    <!-- Cột phải: Kết quả Validate XSD & Quy tắc -->
+                    <div class="lg:col-span-6 xml-subbox border border-slate-200 rounded-xl p-5 bg-slate-50 flex flex-col justify-between gap-4">
                         <div>
-                            <h5 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
-                                <span class="flex items-center gap-2">
+                            <div class="flex items-center justify-between mb-3">
+                                <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                                     <i class="fa-solid fa-microchip text-emerald-600"></i> Báo Cáo Kiểm Tra Lược Đồ (XSD Validator)
-                                </span>
-                                <span id="badgeXsdStatus" class="text-[11px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md">Sẵn sàng</span>
-                            </h5>
+                                </h5>
+                                <span id="badgeXsdStatus" class="text-[11px] font-bold px-2.5 py-0.5 bg-slate-200 text-slate-700 rounded-md">Sẵn sàng</span>
+                            </div>
 
-                            <div id="ketQuaXsdBox" class="p-4 bg-white rounded-xl border border-slate-200 text-xs space-y-2 min-h-[220px]">
-                                <div class="text-slate-400 text-center py-10">
+                            <div id="ketQuaXsdBox" class="p-4 bg-white rounded-xl border border-slate-200 text-xs space-y-2 min-h-[245px]">
+                                <div class="text-slate-400 text-center py-12">
                                     <i class="fa-solid fa-file-circle-check text-4xl mb-3 text-slate-300 block"></i>
                                     Chưa có dữ liệu kiểm tra. Hãy tải lên hoặc dán XML và bấm <strong>"Xác Thực XSD"</strong>.
                                 </div>
                             </div>
                         </div>
 
-                        <div class="mt-4 text-xs text-slate-500">
-                            <strong>Các quy tắc kiểm tra của PhuTungSchema.xsd:</strong>
-                            <ul class="list-disc list-inside mt-1 space-y-1 text-slate-600">
-                                <li><code>MaSKU</code>: Phải có 3-50 ký tự, định dạng regex <code>[A-Za-z0-9\-_]+</code></li>
-                                <li><code>TonKho</code> &amp; <code>DonGiaNhap</code>/<code>DonGiaBan</code>: Ràng buộc <code>minInclusive = 0</code></li>
-                                <li>Namespace bắt buộc: <code>http://autocarepro.vn/xml/phutung</code></li>
-                            </ul>
+                        <div class="xml-step-card p-3.5 bg-white rounded-xl border border-slate-200 text-xs">
+                            <strong class="text-slate-700 block mb-2">Quy tắc ràng buộc của PhuTungSchema.xsd:</strong>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-600">
+                                <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                    <strong class="text-slate-800 block">MaSKU</strong>
+                                    3–50 ký tự, regex <code>[A-Za-z0-9\-_]+</code>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                    <strong class="text-slate-800 block">Số lượng &amp; Giá</strong>
+                                    Ràng buộc <code>minInclusive = 0</code>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                    <strong class="text-slate-800 block">Namespace</strong>
+                                    <code>autocarepro.vn/xml/phutung</code>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- ======================================================== -->
-            <!-- TAB 3: SỔ BẢO DƯỠNG & XPATH ENGINE -->
+            <!-- MODULE 3: SỔ BẢO DƯỠNG & XPATH ENGINE -->
             <!-- ======================================================== -->
-            <div id="tab-sobaoduong" class="tab-content hidden bg-white p-6 rounded-b-2xl border border-slate-200 border-t-0 shadow-sm space-y-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-purple-50/60 p-4 rounded-xl border border-purple-100">
-                    <div>
-                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-purple-600"></span>
-                            Sổ Bảo Dưỡng Điện Tử XML &amp; Công Cụ Truy Vấn Dữ Liệu XPath
-                        </h4>
-                        <p class="text-xs text-slate-500 mt-1">Toàn bộ hồ sơ xe và các lần sửa chữa được cấu trúc thành tệp XML. Bạn có thể sử dụng ngôn ngữ biểu thức XPath để lọc và điều hướng dữ liệu nhanh chóng.</p>
-                    </div>
-                </div>
-
-                <!-- CHỌN XE & THAO TÁC XUẤT -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Chọn Biển Số Xe:</label>
-                        <select id="selectXeSoBaoDuong" class="w-full bg-white border border-slate-300 text-slate-800 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-purple-500 focus:outline-none">
-                            <option value="">Đang tải danh sách xe...</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-2 flex items-center gap-2">
-                        <button onclick="xuatXmlSoBaoDuong()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2 shadow">
-                            <i class="fa-solid fa-download text-amber-400"></i> Tải XML Sổ Bảo Dưỡng
-                        </button>
-                        <button onclick="moSoBaoDuongXslt()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-purple-500/30">
-                            <i class="fa-solid fa-book-open"></i> Mở Sổ Bảo Dưỡng Điện Tử (XSLT)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- BỘ TRUY VẤN XPATH INTERACTIVE -->
-                <div class="border border-purple-200 rounded-xl p-5 bg-gradient-to-br from-purple-50/40 to-slate-50 space-y-4">
-                    <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-terminal text-purple-600"></i> Bộ Công Cụ Truy Vấn Biểu Thức XPath (XPath Evaluator)
-                    </h5>
-
-                    <div class="flex flex-wrap gap-2 items-center text-xs">
-                        <span class="font-semibold text-slate-500">Mẫu XPath gợi ý:</span>
-                        <button onclick="setXPath('/SoBaoDuongDienTu/ThongTinXe')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
-                            Thông tin xe: /SoBaoDuongDienTu/ThongTinXe
-                        </button>
-                        <button onclick="setXPath('/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
-                            Tất cả lần bảo dưỡng
-                        </button>
-                        <button onclick="setXPath('//LanBaoDuong[TongTien > 500000]')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
-                            Lần bảo dưỡng > 500k VNĐ
-                        </button>
-                        <button onclick="setXPath('//LanBaoDuong/HangMuc')" class="px-2.5 py-1 bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 rounded-md font-mono text-[11px]">
-                            Các hạng mục đã làm
-                        </button>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <input type="text" id="inputXPathQuery" value="/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong" class="flex-1 bg-white border border-slate-300 font-mono text-xs rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Nhập biểu thức XPath...">
-                        <button onclick="thucThiXPath()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-3 rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-purple-500/30">
-                            <i class="fa-solid fa-play"></i> Thực Thi XPath
-                        </button>
-                    </div>
-
-                    <!-- KẾT QUẢ XPATH -->
-                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                        <div class="bg-slate-800 text-slate-200 px-4 py-2 flex items-center justify-between text-xs font-mono">
-                            <span id="xpathSummaryTitle">Kết quả truy vấn XPath</span>
-                            <span id="xpathCountBadge" class="text-purple-300">0 nút khớp</span>
+            <section id="tab-sobaoduong" class="tab-content hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Thanh chọn xe + xuất XSLT/XML -->
+                <div class="p-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600 mt-1.5 flex-shrink-0"></span>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Sổ Bảo Dưỡng Điện Tử XML &amp; Truy Vấn XPath</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Chọn biển số xe để đóng gói hồ sơ XML và chạy biểu thức XPath lọc nhanh lịch sử sửa chữa.</p>
                         </div>
-                        <pre id="xpathResultBox" class="p-4 bg-slate-900 text-emerald-400 text-xs font-mono-code overflow-x-auto h-64 leading-relaxed">Chọn xe và bấm "Thực Thi XPath" để xem kết quả trích xuất các node XML...</pre>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                        <div class="lg:col-span-6">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Chọn Biển Số Xe</label>
+                            <select id="selectXeSoBaoDuong" class="w-full bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl p-2.5 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <option value="">Đang tải danh sách xe...</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-6 flex items-center gap-2.5 lg:pt-5">
+                            <button onclick="xuatXmlSoBaoDuong()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-download text-amber-400"></i> Tải XML Sổ Bảo Dưỡng
+                            </button>
+                            <button onclick="moSoBaoDuongXslt()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-purple-500/25">
+                                <i class="fa-solid fa-book-open"></i> Mở Sổ Bảo Dưỡng (XSLT)
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+
+                <!-- BỘ TRUY VẤN XPATH 2 CỘT CÂN ĐỐI -->
+                <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Cột trái: Bộ nhập XPath + Mẫu gợi ý dạng thẻ gọn -->
+                    <div class="lg:col-span-5 xml-subbox border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-4">
+                        <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-purple-600"></i> Truy vấn XPath Evaluator
+                        </h5>
+
+                        <div class="space-y-2">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase">Biểu thức XPath</label>
+                            <input type="text" id="inputXPathQuery" value="/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong" class="w-full bg-white border border-slate-300 font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Nhập biểu thức XPath...">
+                            <button onclick="thucThiXPath()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-purple-500/25">
+                                <i class="fa-solid fa-play"></i> Thực Thi Truy Vấn XPath
+                            </button>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <span class="block text-[11px] font-bold text-slate-500 uppercase">Mẫu truy vấn nhanh</span>
+                            <div class="space-y-2">
+                                <button type="button" onclick="setXPath('/SoBaoDuongDienTu/ThongTinXe')" class="xml-step-card w-full text-left p-2.5 bg-white border border-slate-200 hover:border-purple-400 rounded-xl transition">
+                                    <div class="text-xs font-bold text-slate-800">Thông tin hành chính xe</div>
+                                    <code class="text-[11px] font-mono text-purple-600">/SoBaoDuongDienTu/ThongTinXe</code>
+                                </button>
+                                <button type="button" onclick="setXPath('/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong')" class="xml-step-card w-full text-left p-2.5 bg-white border border-slate-200 hover:border-purple-400 rounded-xl transition">
+                                    <div class="text-xs font-bold text-slate-800">Tất cả lần bảo dưỡng</div>
+                                    <code class="text-[11px] font-mono text-purple-600">/SoBaoDuongDienTu/LichSuBaoDuong/LanBaoDuong</code>
+                                </button>
+                                <button type="button" onclick="setXPath('//LanBaoDuong[TongTien > 500000]')" class="xml-step-card w-full text-left p-2.5 bg-white border border-slate-200 hover:border-purple-400 rounded-xl transition">
+                                    <div class="text-xs font-bold text-slate-800">Lần bảo dưỡng &gt; 500.000 VNĐ</div>
+                                    <code class="text-[11px] font-mono text-purple-600">//LanBaoDuong[TongTien &gt; 500000]</code>
+                                </button>
+                                <button type="button" onclick="setXPath('//LanBaoDuong/HangMuc')" class="xml-step-card w-full text-left p-2.5 bg-white border border-slate-200 hover:border-purple-400 rounded-xl transition">
+                                    <div class="text-xs font-bold text-slate-800">Các hạng mục đã thực hiện</div>
+                                    <code class="text-[11px] font-mono text-purple-600">//LanBaoDuong/HangMuc</code>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải: Kết quả Node XML khớp -->
+                    <div class="lg:col-span-7 border border-slate-200 rounded-xl overflow-hidden flex flex-col">
+                        <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-mono border-b border-slate-800">
+                            <span id="xpathSummaryTitle" class="flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project text-purple-400"></i> Kết quả truy vấn XPath
+                            </span>
+                            <span id="xpathCountBadge" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-bold">0 nút khớp</span>
+                        </div>
+                        <pre id="xpathResultBox" class="p-4 bg-slate-950 text-emerald-400 text-xs font-mono-code overflow-auto flex-1 min-h-[360px] leading-relaxed">Chọn xe và bấm "Thực Thi Truy Vấn XPath" để xem kết quả trích xuất các node XML...</pre>
+                    </div>
+                </div>
+            </section>
 
         </div>
     </main>
@@ -440,19 +527,21 @@
             loadDanhSachXe();
         });
 
-        // Chuyển đổi Tab
+        // Chuyển đổi Module thông qua 3 card điều hướng trên cùng
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('text-blue-600', 'border-blue-600', 'font-bold');
-                btn.classList.add('text-slate-500', 'border-transparent', 'font-semibold');
+            document.querySelectorAll('.xml-nav-card').forEach(card => {
+                card.classList.remove('active-blue', 'active-emerald', 'active-purple');
             });
 
-            document.getElementById(tabId).classList.remove('hidden');
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+
             const activeBtn = document.getElementById('btnTab-' + tabId.replace('tab-', ''));
             if (activeBtn) {
-                activeBtn.classList.add('text-blue-600', 'border-blue-600', 'font-bold');
-                activeBtn.classList.remove('text-slate-500', 'border-transparent', 'font-semibold');
+                if (tabId === 'tab-hoadon') activeBtn.classList.add('active-blue');
+                else if (tabId === 'tab-phutung') activeBtn.classList.add('active-emerald');
+                else if (tabId === 'tab-sobaoduong') activeBtn.classList.add('active-purple');
             }
         }
 
@@ -470,7 +559,8 @@
             }
 
             toast.classList.remove('hidden');
-            setTimeout(() => {
+            clearTimeout(window._xmlToastTimer);
+            window._xmlToastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
             }, 4000);
         }
@@ -509,7 +599,6 @@
                         <option value="${l.maLenh}">${l.maLenh} - ${l.bienSoXe} (${l.hoTenChuXe || 'Khách'}) - ${new Intl.NumberFormat('vi-VN').format(l.tongTien)} VNĐ</option>
                     `).join('');
 
-                    // Tự động nạp preview XML cho lệnh đầu tiên
                     select.addEventListener('change', capNhatPreviewXmlHoaDon);
                     capNhatPreviewXmlHoaDon();
                 }
@@ -535,6 +624,14 @@
                 }
             } catch (err) {
                 previewBox.textContent = "Lỗi kết nối khi tải XML: " + err.message;
+            }
+        }
+
+        function saoChepXmlHoaDon() {
+            const text = document.getElementById('previewXmlHoaDon').textContent;
+            if (!text) return;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép nội dung XML Hóa đơn'));
             }
         }
 
@@ -620,7 +717,6 @@
         }
 
         function dienLoiXmlTest() {
-            // Mẫu cố tình vi phạm XSD: MaSKU chứa ký tự đặc biệt không hợp lệ, DonGiaNhap âm (-50000), TonKho âm (-10)
             const invalidXml = `<?xml version="1.0" encoding="utf-8"?>
 <DanhSachPhuTung xmlns="http://autocarepro.vn/xml/phutung">
   <PhuTung>
@@ -664,11 +760,11 @@
                 const data = await res.json();
 
                 if (res.ok && data.thanhCong) {
-                    badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md';
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-md';
                     badge.textContent = '✔ XSD HỢP LỆ';
 
                     resBox.innerHTML = `
-                        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 space-y-1">
+                        <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 space-y-1.5">
                             <div class="font-bold flex items-center gap-1.5 text-sm">
                                 <i class="fa-solid fa-circle-check text-emerald-600"></i> ${data.thongDiep}
                             </div>
@@ -680,13 +776,13 @@
                     `;
                     showToast('Đã nhập phụ tùng thành công vào SQL Server!');
                 } else {
-                    badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md';
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 bg-rose-100 text-rose-800 rounded-md';
                     badge.textContent = '✖ XSD VI PHẠM';
 
                     let errorHtml = '';
                     if (data.chiTietLoi && Array.isArray(data.chiTietLoi)) {
                         errorHtml = data.chiTietLoi.map(err => `
-                            <li class="font-mono text-[11px] text-rose-700 bg-rose-50 p-2 rounded border border-rose-100">
+                            <li class="font-mono text-[11px] text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-100">
                                 ⚠ ${err}
                             </li>
                         `).join('');
@@ -697,7 +793,7 @@
                             <div class="font-bold text-rose-700 text-xs flex items-center gap-1.5">
                                 <i class="fa-solid fa-triangle-exclamation"></i> ${data.thongDiep || 'Lỗi xác thực XML Schema'}
                             </div>
-                            <ul class="space-y-1.5 max-h-48 overflow-y-auto">
+                            <ul class="space-y-1.5 max-h-52 overflow-y-auto">
                                 ${errorHtml || '<li class="text-xs text-slate-500">Cú pháp XML không hợp lệ.</li>'}
                             </ul>
                         </div>
@@ -705,7 +801,7 @@
                     showToast('Xác thực XSD thất bại!', false);
                 }
             } catch (err) {
-                badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md';
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 bg-rose-100 text-rose-800 rounded-md';
                 badge.textContent = 'LỖI HỆ THỐNG';
                 resBox.innerHTML = `<div class="text-rose-600 text-xs font-semibold">Lỗi kết nối tới API: ${err.message}</div>`;
             }
