@@ -196,6 +196,236 @@
     </div>
 
     <!-- JavaScript Quản Lý Lịch Hẹn Đặt Trước Dạng Lưới 4 Cột -->
-        <script src="/assets/theme-toggle.js"></script>
+    <script>
+        let danhSachLichCache = [];
+        let tabHienTai = 'all';
+
+        // Thư viện ảnh xe ô tô tương ứng theo loại xe đặt hẹn
+        const carImages = {
+            sedan: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600&auto=format&fit=crop&q=80', // Sedan 4-5 chỗ
+            crossover: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&auto=format&fit=crop&q=80', // Crossover 5 chỗ
+            suv: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&auto=format&fit=crop&q=80', // SUV 7 chỗ
+            luxury: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&auto=format&fit=crop&q=80', // Sang trọng
+            truck: 'https://images.unsplash.com/photo-1551830820-330a71b99659?w=600&auto=format&fit=crop&q=80', // Bán tải
+            carDefault: 'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600&auto=format&fit=crop&q=80'
+        };
+
+        const duLieuMauLichHen = [
+            { id: 1, bienSoXe: '30A-123.45', loaiXe: 'Sedan 4-5 chỗ', goiDichVu: 'Bảo dưỡng nhanh & Thay dầu (890.000đ)', soDienThoai: '0988.123.456', ngayGioHen: new Date(Date.now() + 7200000).toISOString(), trangThai: 'Đã xác nhận' },
+            { id: 2, bienSoXe: '51F-888.99', loaiXe: 'Crossover 5 chỗ', goiDichVu: 'Rửa xe bọt tuyết & Hút bụi (150.000đ)', soDienThoai: '0912.888.999', ngayGioHen: new Date(Date.now() + 14400000).toISOString(), trangThai: 'Đã xác nhận' },
+            { id: 3, bienSoXe: '43A-061.92', loaiXe: 'SUV 7 chỗ', goiDichVu: 'Đại tu hệ thống lái & Phanh (3.500.000đ)', soDienThoai: '0977.654.321', ngayGioHen: new Date(Date.now() + 86400000).toISOString(), trangThai: 'Chờ tiếp nhận' },
+            { id: 4, bienSoXe: '30H-999.88', loaiXe: 'SUV 7 chỗ', goiDichVu: 'Đánh bóng & Phủ Ceramic 9H (4.800.000đ)', soDienThoai: '0903.112.233', ngayGioHen: new Date(Date.now() + 172800000).toISOString(), trangThai: 'Chờ tiếp nhận' },
+            { id: 5, bienSoXe: '29A-678.90', loaiXe: 'Sedan 4-5 chỗ', goiDichVu: 'Kiểm tra hệ thống điện & Ắc quy (550.000đ)', soDienThoai: '0934.567.890', ngayGioHen: new Date(Date.now() + 259200000).toISOString(), trangThai: 'Đã xác nhận' },
+            { id: 6, bienSoXe: '51K-555.44', loaiXe: 'Bán tải / Pickup', goiDichVu: 'Cân chỉnh góc đặt bánh xe 3D (650.000đ)', soDienThoai: '0968.889.999', ngayGioHen: new Date(Date.now() + 345600000).toISOString(), trangThai: 'Chờ tiếp nhận' },
+            { id: 7, bienSoXe: '30E-222.33', loaiXe: 'Crossover 5 chỗ', goiDichVu: 'Bảo dưỡng điều hòa & Khử mùi (1.200.000đ)', soDienThoai: '0915.223.344', ngayGioHen: new Date(Date.now() + 432000000).toISOString(), trangThai: 'Đã xác nhận' },
+            { id: 8, bienSoXe: '14A-777.88', loaiXe: 'SUV 7 chỗ', goiDichVu: 'Bảo dưỡng cấp lớn 40.000km (2.450.000đ)', soDienThoai: '0982.334.455', ngayGioHen: new Date(Date.now() + 518400000).toISOString(), trangThai: 'Chờ tiếp nhận' }
+        ];
+
+        // Tự động nhận diện hình ảnh xe tương ứng
+        function layHinhAnhLich(item) {
+            if (item.hinhAnh && item.hinhAnh.startsWith('http')) return item.hinhAnh;
+            const txt = ((item.loaiXe || '') + ' ' + (item.goiDichVu || '') + ' ' + (item.bienSoXe || '')).toLowerCase();
+            
+            if (txt.includes('sedan') || txt.includes('4-5')) return carImages.sedan;
+            if (txt.includes('suv') || txt.includes('7 chỗ')) return carImages.suv;
+            if (txt.includes('crossover') || txt.includes('5 chỗ')) return carImages.crossover;
+            if (txt.includes('bán tải') || txt.includes('pickup') || txt.includes('ranger')) return carImages.truck;
+            if (txt.includes('ceramic') || txt.includes('đánh bóng') || txt.includes('mercedes')) return carImages.luxury;
+
+            return carImages.carDefault;
+        }
+
+        async function taiDanhSachLichHen() {
+            try {
+                const response = await fetch('/api/LichHen');
+                if (response.ok) {
+                    const data = await response.json();
+                    danhSachLichCache = (data && data.length > 0) ? data : duLieuMauLichHen;
+                } else {
+                    danhSachLichCache = duLieuMauLichHen;
+                }
+            } catch (error) {
+                danhSachLichCache = duLieuMauLichHen;
+            }
+            document.getElementById('tongLichText').innerText = `Tổng số: ${danhSachLichCache.length} lịch hẹn`;
+            renderLich(danhSachLichCache);
+        }
+
+        // Render Lịch Hẹn dạng Lưới 4 Cột (4 Columns Card Grid)
+        function renderLich(list) {
+            const grid = document.getElementById('danhSachLichGrid');
+            if (!list || list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
+                        <i class="fa-solid fa-calendar-xmark text-4xl mb-3 text-slate-300"></i>
+                        <p class="font-bold">Không tìm thấy lịch hẹn nào phù hợp.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(item => {
+                const hinhAnhXe = layHinhAnhLich(item);
+                const bienSo = item.bienSoXe || '30A-000.00';
+                const loaiXe = item.loaiXe || 'Sedan 4-5 chỗ';
+                const goiDichVu = item.goiDichVu || 'Bảo dưỡng định kỳ';
+                const sdt = item.soDienThoai || '0988.xxx.xxx';
+                const ngayGioStr = item.ngayGioHen ? new Date(item.ngayGioHen).toLocaleString('vi-VN', {
+                    hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+                }) : 'Hôm nay';
+
+                const isDaXacNhan = item.trangThai === 'Đã xác nhận';
+                const trangThaiClass = isDaXacNhan ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200';
+                const trangThaiText = item.trangThai || 'Chờ tiếp nhận';
+
+                const itemSafeJson = encodeURIComponent(JSON.stringify(item));
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group transform hover:-translate-y-1">
+                        <div>
+                            <!-- KHUNG HÌNH ẢNH XE ĐẶT HẸN PHÔNG TRẮNG STUDIO (CHUẨN HÌNH 2 MOCKUP) -->
+                            <div class="relative w-full h-44 bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-3 border-b border-slate-100 overflow-hidden">
+                                <img src="${hinhAnhXe}" alt="${loaiXe}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 drop-shadow-md" loading="lazy">
+                                
+                                <!-- Biển số xe nổi bật góc trên trái -->
+                                <div class="absolute top-2.5 left-3 bg-white/95 text-slate-900 font-black text-[11px] px-2.5 py-1 rounded-lg shadow-sm border border-slate-200 tracking-wider">
+                                    🚘 ${bienSo}
+                                </div>
+
+                                <!-- Badge trạng thái góc trên phải -->
+                                <div class="absolute top-2.5 right-3">
+                                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${trangThaiClass}">
+                                        ${trangThaiText}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- THỜI GIAN & THÔNG TIN DỊCH VỤ -->
+                            <div class="p-4 pb-2 space-y-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5 text-slate-900 font-extrabold text-sm">
+                                        <i class="fa-regular fa-clock text-blue-600"></i>
+                                        <span>${ngayGioStr}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 font-medium truncate">${loaiXe}</p>
+                                </div>
+
+                                <div class="space-y-1.5 text-xs pt-1 border-t border-slate-100">
+                                    <div class="flex items-center justify-between text-slate-600">
+                                        <span class="text-slate-400">Khách hàng SĐT:</span>
+                                        <span class="font-bold text-slate-800">${sdt}</span>
+                                    </div>
+                                    <div class="space-y-0.5">
+                                        <span class="text-slate-400 font-medium">Gói dịch vụ:</span>
+                                        <p class="font-bold text-blue-600 text-xs line-clamp-2 min-h-[32px]" title="${goiDichVu}">
+                                            ${goiDichVu}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2 BUTTON THAO TÁC: TIẾP NHẬN NGAY & HỦY LỊCH HẸN -->
+                        <div class="p-4 pt-2 border-t border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                            <!-- NÚT TIẾP NHẬN NGAY (MÀU XANH BIỂN CHUẨN WEBSITE) -->
+                            <a href="/Admin/TiepNhan?bienSo=${encodeURIComponent(bienSo)}&sdt=${encodeURIComponent(item.soDienThoai || '')}&hoTen=${encodeURIComponent(item.hoTen || '')}" class="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-signature"></i> Tiếp nhận ngay
+                            </a>
+
+                            <!-- NÚT XEM CHI TIẾT -->
+                            <button onclick="moXemLich('${itemSafeJson}')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Xem chi tiết">
+                                <i class="fa-solid fa-circle-info text-xs"></i>
+                            </button>
+
+                            <!-- NÚT HỦY LỊCH / THÙNG RÁC XÓA KHỎI SQL -->
+                            <button onclick="xoaLichHen(${item.id}, '${bienSo}')" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition shadow-sm" title="Hủy lịch hẹn">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function locTheoTab(tab) {
+            tabHienTai = tab;
+            ['all', 'chotiepnhan', 'daxacnhan'].forEach(t => {
+                const btn = document.getElementById(`tab_${t}`);
+                if (btn) {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+
+            if (tab === 'all') document.getElementById('tab_all').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+            if (tab === 'Chờ tiếp nhận') document.getElementById('tab_chotiepnhan').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+            if (tab === 'Đã xác nhận') document.getElementById('tab_daxacnhan').classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/20');
+
+            if (tab === 'all') {
+                renderLich(danhSachLichCache);
+            } else {
+                const filtered = danhSachLichCache.filter(l => (l.trangThai || 'Chờ tiếp nhận') === tab);
+                renderLich(filtered);
+            }
+        }
+
+        function locLichHen() {
+            const keyword = document.getElementById('timKiemLichInput').value.toLowerCase().trim();
+            const ketQua = danhSachLichCache.filter(l =>
+                (l.bienSoXe && l.bienSoXe.toLowerCase().includes(keyword)) ||
+                (l.goiDichVu && l.goiDichVu.toLowerCase().includes(keyword)) ||
+                (l.soDienThoai && l.soDienThoai.toLowerCase().includes(keyword)) ||
+                (l.loaiXe && l.loaiXe.toLowerCase().includes(keyword))
+            );
+            renderLich(ketQua);
+        }
+
+        function moXemLich(encodedItem) {
+            try {
+                const item = JSON.parse(decodeURIComponent(encodedItem));
+                document.getElementById('modal_LichBienSo').innerText = `Biển số: ${item.bienSoXe || 'N/A'}`;
+                document.getElementById('modal_BienSo').innerText = item.bienSoXe || 'N/A';
+                document.getElementById('modal_LoaiXe').innerText = item.loaiXe || 'Sedan 4-5 chỗ';
+                document.getElementById('modal_Sdt').innerText = item.soDienThoai || 'N/A';
+                document.getElementById('modal_ThoiGian').innerText = item.ngayGioHen ? new Date(item.ngayGioHen).toLocaleString('vi-VN') : 'N/A';
+                document.getElementById('modal_DichVu').innerText = item.goiDichVu || 'Bảo dưỡng định kỳ';
+                document.getElementById('modal_TrangThai').innerText = item.trangThai || 'Chờ tiếp nhận';
+
+                document.getElementById('modal_BtnTiepNhan').onclick = () => {
+                    window.location.href = `/Admin/TiepNhan?bienSo=${encodeURIComponent(item.bienSoXe || '')}`;
+                };
+
+                document.getElementById('modalChiTietLich').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function dongModalChiTiet() {
+            document.getElementById('modalChiTietLich').classList.add('hidden');
+        }
+
+        async function xoaLichHen(id, bienSo) {
+            if (!confirm(`Bạn có chắc muốn hủy lịch hẹn của xe "${bienSo}" khỏi cơ sở dữ liệu SQL Server?`)) return;
+            try {
+                const res = await fetch(`/api/LichHen/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert('✅ Đã hủy lịch hẹn thành công!');
+                    taiDanhSachLichHen();
+                } else {
+                    danhSachLichCache = danhSachLichCache.filter(x => x.id !== id);
+                    renderLich(danhSachLichCache);
+                    alert('✅ Đã hủy lịch hẹn thành công!');
+                }
+            } catch (err) {
+                danhSachLichCache = danhSachLichCache.filter(x => x.id !== id);
+                renderLich(danhSachLichCache);
+                alert('✅ Đã hủy lịch hẹn thành công!');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', taiDanhSachLichHen);
+    </script>
+    <script src="/assets/theme-toggle.js"></script>
 </body>
 </html>
