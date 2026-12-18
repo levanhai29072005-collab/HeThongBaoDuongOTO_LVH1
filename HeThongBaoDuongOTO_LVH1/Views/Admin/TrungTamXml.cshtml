@@ -184,9 +184,9 @@
                                 <h3 class="font-bold text-slate-800 text-sm leading-tight">Hóa Đơn &amp; XSLT</h3>
                             </div>
                         </div>
-                        <span class="text-[11px] font-bold px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md border border-blue-200">XSLT 1.0</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md border border-blue-200">XSLT &amp; XSD</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 line-clamp-1">Kết xuất XML lệnh sửa chữa &amp; biến đổi phiếu in bằng <code class="font-mono">MauHoaDon.xslt</code>.</p>
+                    <p class="text-[11px] text-slate-500 line-clamp-1">Xuất/Nhập 2 chiều Hóa đơn XML, kiểm định XSD &amp; in HTML bằng <code class="font-mono">MauHoaDon.xslt</code>.</p>
                 </button>
 
                 <!-- Card Module 2 -->
@@ -220,9 +220,9 @@
                                 <h3 class="font-bold text-slate-800 text-sm leading-tight">Sổ Bảo Dưỡng &amp; XPath</h3>
                             </div>
                         </div>
-                        <span class="text-[11px] font-bold px-2 py-0.5 bg-purple-50 text-purple-700 rounded-md border border-purple-200">XPath Engine</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 bg-purple-50 text-purple-700 rounded-md border border-purple-200">XSD &amp; XPath</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 line-clamp-1">Đóng gói hồ sơ xe XML &amp; truy vấn lọc nút dữ liệu với XPath.</p>
+                    <p class="text-[11px] text-slate-500 line-clamp-1">Xuất/Nhập 2 chiều Sổ bảo dưỡng XML &amp; truy vấn lọc nút dữ liệu bằng XPath.</p>
                 </button>
             </div>
 
@@ -240,9 +240,17 @@
                                 <p class="text-xs text-slate-500 mt-0.5">CSDL SQL Server đóng gói thành cây XML chuẩn và áp dụng <code class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-mono text-[11px]">MauHoaDon.xslt</code>.</p>
                             </div>
                         </div>
-                        <a href="/api/xml/hoadon/mau-xslt" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm flex-shrink-0 w-fit">
-                            <i class="fa-solid fa-file-code text-blue-600"></i> Xem File MauHoaDon.xslt
-                        </a>
+                        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                            <a href="/api/xml/hoadon/schema-xsd" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-shield-halved text-blue-600"></i> HoaDonSchema.xsd
+                            </a>
+                            <a href="/api/xml/hoadon/mau-xml" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-arrow-down text-emerald-600"></i> MauHoaDonImport.xml
+                            </a>
+                            <a href="/api/xml/hoadon/mau-xslt" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-code text-blue-600"></i> Xem MauHoaDon.xslt
+                            </a>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
@@ -319,6 +327,63 @@
                         <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
                             <i class="fa-solid fa-lightbulb text-blue-600 mt-0.5"></i>
                             <span>Bấm <strong>"In Hóa Đơn (XSLT)"</strong> để mở trang hóa đơn tự động render kèm tem xác thực XML điện tử.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NHẬP HÓA ĐƠN XML -> SQL SERVER (CHIỀU NGƯỢC CÓ XSD VALIDATION) -->
+                <div class="p-5 border-t border-slate-200 bg-slate-50/50 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-database text-blue-600"></i> Nhập Hóa Đơn Từ XML Vào SQL Server (Kiểm Định HoaDonSchema.xsd)
+                        </h5>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="layXmlHoaDonHienTaiSangImport()" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-slate-700 font-semibold transition">
+                                <i class="fa-solid fa-arrow-down text-blue-600 mr-1"></i>Lấy XML lệnh đang chọn
+                            </button>
+                            <button type="button" onclick="dienMauXmlHoaDonTest()" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 font-semibold transition">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Dán mẫu XML chuẩn
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div class="lg:col-span-6 space-y-3">
+                            <div class="xml-subbox border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-3 bg-white transition cursor-pointer flex items-center gap-3" onclick="document.getElementById('fileHoaDonXmlInput').click()">
+                                <input type="file" id="fileHoaDonXmlInput" accept=".xml" class="hidden" onchange="xuLyDocFileXmlVaoTextarea(event, 'fileHoaDonNameDisplay', 'txtRawXmlHoaDon')">
+                                <div class="w-9 h-9 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <p class="text-xs font-semibold text-slate-700 truncate" id="fileHoaDonNameDisplay">Chọn file XML Hóa đơn từ máy tính hoặc dán trực tiếp bên dưới</p>
+                            </div>
+                            <textarea id="txtRawXmlHoaDon" rows="7" class="w-full bg-slate-950 text-emerald-400 text-xs font-mono-code p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed" placeholder="&lt;HoaDonDienTu&gt;...&lt;/HoaDonDienTu&gt;"></textarea>
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" onclick="thucHienImportHoaDonXml()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-blue-500/25">
+                                    <i class="fa-solid fa-check-double"></i> Xác Thực XSD &amp; Ghi Vào SQL Server
+                                </button>
+                                <button type="button" onclick="dienLoiXmlHoaDonTest()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>Thử Lỗi XSD
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 xml-step-card border border-slate-200 rounded-xl p-4 bg-white flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-shield-halved text-blue-600"></i> Kết quả XSD &amp; Đồng bộ SQL (Khách hàng, Xe, Lệnh, Hóa đơn)
+                                    </span>
+                                    <span id="badgeXsdHoaDonStatus" class="text-[11px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md">Sẵn sàng</span>
+                                </div>
+                                <div id="ketQuaXsdHoaDonBox" class="xml-subbox p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs min-h-[165px]">
+                                    <div class="text-slate-400 text-center py-8">
+                                        Chọn file hoặc dán <code>&lt;HoaDonDienTu&gt;</code> và bấm <strong>"Xác Thực XSD &amp; Ghi Vào SQL Server"</strong>.
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">
+                                <strong>Ràng buộc XSD:</strong> <code>MaHoaDon</code> &amp; <code>MaLenh</code> dạng <code>[A-Za-z0-9\-_]+</code>; các khoản tiền <code>&gt;= 0</code>; có ít nhất 1 thẻ <code>&lt;Muc&gt;</code>.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -429,11 +494,21 @@
             <section id="tab-sobaoduong" class="tab-content hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <!-- Thanh chọn xe + xuất XSLT/XML -->
                 <div class="p-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
-                    <div class="flex items-start gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600 mt-1.5 flex-shrink-0"></span>
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-sm">Sổ Bảo Dưỡng Điện Tử XML &amp; Truy Vấn XPath</h4>
-                            <p class="text-xs text-slate-500 mt-0.5">Chọn biển số xe để đóng gói hồ sơ XML và chạy biểu thức XPath lọc nhanh lịch sử sửa chữa.</p>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-600 mt-1.5 flex-shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">Sổ Bảo Dưỡng Điện Tử XML, XSD &amp; Truy Vấn XPath</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Xuất hồ sơ xe ra XML/XSLT, lọc node bằng XPath hoặc đồng bộ sổ XML ngược vào SQL Server.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                            <a href="/api/xml/so-bao-duong/schema-xsd" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-shield-halved text-purple-600"></i> SoBaoDuongSchema.xsd
+                            </a>
+                            <a href="/api/xml/so-bao-duong/mau-xml" target="_blank" class="px-3 py-2 bg-white text-slate-700 border border-slate-300 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-arrow-down text-blue-600"></i> MauSoBaoDuongImport.xml
+                            </a>
                         </div>
                     </div>
 
@@ -503,6 +578,63 @@
                             <span id="xpathCountBadge" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-bold">0 nút khớp</span>
                         </div>
                         <pre id="xpathResultBox" class="p-4 bg-slate-950 text-emerald-400 text-xs font-mono-code overflow-auto flex-1 min-h-[360px] leading-relaxed">Chọn xe và bấm "Thực Thi Truy Vấn XPath" để xem kết quả trích xuất các node XML...</pre>
+                    </div>
+                </div>
+
+                <!-- NHẬP SỔ BẢO DƯỠNG XML -> SQL SERVER (CHIỀU NGƯỢC CÓ XSD VALIDATION) -->
+                <div class="p-5 border-t border-slate-200 bg-slate-50/50 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h5 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-database text-purple-600"></i> Đồng Bộ Sổ Bảo Dưỡng XML Vào SQL Server (Kiểm Định SoBaoDuongSchema.xsd)
+                        </h5>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="layXmlSoBaoDuongHienTai()" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-purple-500 text-slate-700 font-semibold transition">
+                                <i class="fa-solid fa-arrow-down text-purple-600 mr-1"></i>Lấy XML xe đang chọn
+                            </button>
+                            <button type="button" onclick="dienMauXmlSoBaoDuongTest()" class="text-xs px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-700 font-semibold transition">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Dán mẫu XML chuẩn
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div class="lg:col-span-6 space-y-3">
+                            <div class="xml-subbox border-2 border-dashed border-slate-300 hover:border-purple-500 rounded-xl p-3 bg-white transition cursor-pointer flex items-center gap-3" onclick="document.getElementById('fileSoBaoDuongXmlInput').click()">
+                                <input type="file" id="fileSoBaoDuongXmlInput" accept=".xml" class="hidden" onchange="xuLyDocFileXmlVaoTextarea(event, 'fileSoBaoDuongNameDisplay', 'txtRawXmlSoBaoDuong')">
+                                <div class="w-9 h-9 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <p class="text-xs font-semibold text-slate-700 truncate" id="fileSoBaoDuongNameDisplay">Chọn file XML Sổ bảo dưỡng hoặc dán trực tiếp bên dưới</p>
+                            </div>
+                            <textarea id="txtRawXmlSoBaoDuong" rows="7" class="w-full bg-slate-950 text-emerald-400 text-xs font-mono-code p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 leading-relaxed" placeholder="&lt;SoBaoDuongDienTu&gt;...&lt;/SoBaoDuongDienTu&gt;"></textarea>
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" onclick="thucHienImportSoBaoDuongXml()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-purple-500/25">
+                                    <i class="fa-solid fa-check-double"></i> Xác Thực XSD &amp; Đồng Bộ SQL Server
+                                </button>
+                                <button type="button" onclick="dienLoiXmlSoBaoDuongTest()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>Thử Lỗi XSD
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 xml-step-card border border-slate-200 rounded-xl p-4 bg-white flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-shield-halved text-purple-600"></i> Kết quả XSD &amp; Đồng bộ SQL (Xe &amp; Lịch sử bảo dưỡng)
+                                    </span>
+                                    <span id="badgeXsdSoBaoDuongStatus" class="text-[11px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md">Sẵn sàng</span>
+                                </div>
+                                <div id="ketQuaXsdSoBaoDuongBox" class="xml-subbox p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs min-h-[165px]">
+                                    <div class="text-slate-400 text-center py-8">
+                                        Chọn file hoặc dán <code>&lt;SoBaoDuongDienTu&gt;</code> và bấm <strong>"Xác Thực XSD &amp; Đồng Bộ SQL Server"</strong>.
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">
+                                <strong>Ràng buộc XSD:</strong> <code>BienSoXe</code> 4–30 ký tự; <code>SoOdo &gt;= 0</code>; <code>NamSanXuat</code> 1980–2100; từng <code>&lt;LanBaoDuong&gt;</code> có <code>MaLenh</code> hợp lệ và chi phí <code>&gt;= 0</code>.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -895,6 +1027,274 @@
             } catch (err) {
                 resultBox.textContent = `Lỗi: ${err.message}`;
             }
+        }
+
+        // ==================== SHARED XML IMPORT HELPER (MODULE 1 & 3) ====================
+        function escapeXmlHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function xuLyDocFileXmlVaoTextarea(event, displayId, textareaId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById(displayId).innerHTML = `Đã chọn: <strong class="text-blue-600">${escapeXmlHtml(file.name)}</strong> (${(file.size / 1024).toFixed(1)} KB)`;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById(textareaId).value = e.target.result;
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        async function guiXmlImportVaoSql({ endpoint, textareaId, resultBoxId, badgeId, schemaName, renderSuccessHtml }) {
+            const rawXml = document.getElementById(textareaId).value.trim();
+            const resBox = document.getElementById(resultBoxId);
+            const badge = document.getElementById(badgeId);
+
+            if (!rawXml) {
+                showToast('Vui lòng chọn file XML hoặc dán nội dung XML', false);
+                return;
+            }
+
+            resBox.innerHTML = `<div class="text-blue-600 font-semibold flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm định theo ${escapeXmlHtml(schemaName)}...</div>`;
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rawXml)
+                });
+                const data = await res.json();
+
+                if (res.ok && data.thanhCong) {
+                    badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md';
+                    badge.textContent = '✔ XSD HỢP LỆ';
+                    resBox.innerHTML = renderSuccessHtml(data);
+                    showToast(data.thongDiep || 'Đã nhập XML vào SQL Server!');
+                    kiemTraKetNoiBackend();
+                    loadDanhSachLenhSuaChua();
+                    loadDanhSachXe();
+                } else {
+                    badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md';
+                    badge.textContent = '✖ XSD VI PHẠM';
+                    const errorHtml = Array.isArray(data.chiTietLoi) && data.chiTietLoi.length > 0
+                        ? data.chiTietLoi.map(err => `<li class="font-mono text-[11px] text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-100">⚠ ${escapeXmlHtml(err)}</li>`).join('')
+                        : '<li class="text-xs text-slate-500">Cú pháp XML không hợp lệ.</li>';
+                    resBox.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="font-bold text-rose-700 text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i> ${escapeXmlHtml(data.thongDiep || 'Lỗi xác thực XML Schema')}
+                            </div>
+                            <ul class="space-y-1.5 max-h-40 overflow-y-auto">${errorHtml}</ul>
+                        </div>`;
+                    showToast('Xác thực XSD thất bại!', false);
+                }
+            } catch (err) {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md';
+                badge.textContent = 'LỖI KẾT NỐI';
+                resBox.innerHTML = `<div class="text-rose-600 text-xs font-semibold">Lỗi kết nối API: ${escapeXmlHtml(err.message)}</div>`;
+            }
+        }
+
+        // ==================== MODULE 1 IMPORT (HÓA ĐƠN XML -> SQL) ====================
+        function layXmlHoaDonHienTaiSangImport() {
+            const text = document.getElementById('previewXmlHoaDon').textContent;
+            if (!text || text.includes('<!-- Chọn một lệnh')) {
+                showToast('Chưa có XML Hóa đơn để lấy', false);
+                return;
+            }
+            document.getElementById('txtRawXmlHoaDon').value = text;
+            showToast('Đã chép XML lệnh đang chọn vào khung Import');
+        }
+
+        function dienMauXmlHoaDonTest() {
+            document.getElementById('txtRawXmlHoaDon').value = `<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<HoaDonDienTu>
+  <ThongTinChung>
+    <MaHoaDon>HD-LSC-2026-888</MaHoaDon>
+    <NgayLap>18/12/2026 08:30</NgayLap>
+  </ThongTinChung>
+  <KhachHang>
+    <HoTen>Nguyễn Minh Khôi</HoTen>
+    <SoDienThoai>0966889900</SoDienThoai>
+    <DiaChi>Nam Từ Liêm, Hà Nội</DiaChi>
+  </KhachHang>
+  <Xe>
+    <BienSoXe>30K-668.89</BienSoXe>
+    <HangXeDongXe>Mazda CX-5 Premium</HangXeDongXe>
+    <SoKhung>RN3CX5PREM20250088</SoKhung>
+    <SoOdo>32000</SoOdo>
+  </Xe>
+  <LenhSuaChua>
+    <MaLenh>LSC-2026-888</MaLenh>
+    <KhoangSuaChua>Khoang 1 - Cầu nâng 4 trụ</KhoangSuaChua>
+    <KyThuatVien>Trần Văn Bình</KyThuatVien>
+    <NgayTiepNhan>18/12/2026</NgayTiepNhan>
+    <TienDichVu>850000</TienDichVu>
+    <TienVatTu>1350000</TienVatTu>
+    <ThueVAT>176000</ThueVAT>
+    <TongTien>2376000</TongTien>
+  </LenhSuaChua>
+  <ChiTietDichVu>
+    <Muc>
+      <STT>1</STT>
+      <TenMuc>Thay dầu nhớt tổng hợp toàn phần 5W-30</TenMuc>
+      <LoaiMuc>Vật tư / Phụ tùng</LoaiMuc>
+      <SoLuong>1</SoLuong>
+      <DonGia>1350000</DonGia>
+      <ThanhTien>1350000</ThanhTien>
+    </Muc>
+  </ChiTietDichVu>
+</HoaDonDienTu>`;
+            showToast('Đã dán mẫu XML Hóa đơn chuẩn XSD');
+        }
+
+        function dienLoiXmlHoaDonTest() {
+            document.getElementById('txtRawXmlHoaDon').value = `<?xml version="1.0" encoding="utf-8"?>
+<HoaDonDienTu>
+  <ThongTinChung>
+    <MaHoaDon>HD@@#$ LOI_MA</MaHoaDon>
+  </ThongTinChung>
+  <KhachHang>
+    <HoTen>Khách Test Lỗi</HoTen>
+    <SoDienThoai>0988000111</SoDienThoai>
+  </KhachHang>
+  <Xe>
+    <BienSoXe>30A</BienSoXe>
+    <HangXeDongXe>Toyota Vios</HangXeDongXe>
+  </Xe>
+  <LenhSuaChua>
+    <MaLenh>LSC-999</MaLenh>
+    <TienDichVu>-500000</TienDichVu>
+    <TienVatTu>0</TienVatTu>
+    <ThueVAT>0</ThueVAT>
+    <TongTien>-500000</TongTien>
+  </LenhSuaChua>
+  <ChiTietDichVu>
+    <Muc><TenMuc>Kiểm tra tổng quát</TenMuc></Muc>
+  </ChiTietDichVu>
+</HoaDonDienTu>`;
+            showToast('Đã nạp mẫu XML Hóa đơn cố tình vi phạm XSD', false);
+        }
+
+        function thucHienImportHoaDonXml() {
+            guiXmlImportVaoSql({
+                endpoint: `${API_BASE}/xml/hoadon/import-xml`,
+                textareaId: 'txtRawXmlHoaDon',
+                resultBoxId: 'ketQuaXsdHoaDonBox',
+                badgeId: 'badgeXsdHoaDonStatus',
+                schemaName: 'HoaDonSchema.xsd',
+                renderSuccessHtml: (d) => `
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 space-y-1">
+                        <div class="font-bold text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i> ${escapeXmlHtml(d.thongDiep)}
+                        </div>
+                        <div class="text-xs text-emerald-700 space-y-0.5">
+                            <div>• Hóa đơn: <strong>${escapeXmlHtml(d.maHoaDon)}</strong> (${escapeXmlHtml(d.hanhDongHoaDon)}) | Lệnh: <strong>${escapeXmlHtml(d.maLenh)}</strong> (${escapeXmlHtml(d.hanhDongLenh)})</div>
+                            <div>• Biển số xe: <strong>${escapeXmlHtml(d.bienSoXe)}</strong> | Tổng thu: <strong>${Number(d.tongTien || 0).toLocaleString('vi-VN')} VNĐ</strong></div>
+                        </div>
+                    </div>`
+            });
+        }
+
+        // ==================== MODULE 3 IMPORT (SỔ BẢO DƯỠNG XML -> SQL) ====================
+        async function layXmlSoBaoDuongHienTai() {
+            const bienSo = document.getElementById('selectXeSoBaoDuong').value;
+            if (!bienSo) {
+                showToast('Vui lòng chọn một biển số xe', false);
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/xml/so-bao-duong/${encodeURIComponent(bienSo)}/export-xml`);
+                if (res.ok) {
+                    document.getElementById('txtRawXmlSoBaoDuong').value = await res.text();
+                    showToast(`Đã nạp XML Sổ bảo dưỡng xe ${bienSo}`);
+                } else {
+                    showToast('Không tải được XML xe đang chọn', false);
+                }
+            } catch (err) {
+                showToast('Lỗi kết nối API: ' + err.message, false);
+            }
+        }
+
+        function dienMauXmlSoBaoDuongTest() {
+            document.getElementById('txtRawXmlSoBaoDuong').value = `<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<SoBaoDuongDienTu>
+  <ThongTinXe>
+    <BienSoXe>29A-996.68</BienSoXe>
+    <ChuXe>Phạm Quốc Bảo</ChuXe>
+    <SoDienThoai>0933557799</SoDienThoai>
+    <HangXe>Toyota</HangXe>
+    <DongXe>Camry 2.5Q</DongXe>
+    <NamSanXuat>2023</NamSanXuat>
+    <MauSac>Đen</MauSac>
+    <SoKhung>RL4CAMRY25Q2023099</SoKhung>
+    <SoOdo>40000</SoOdo>
+  </ThongTinXe>
+  <LichSuBaoDuong>
+    <LanBaoDuong>
+      <MaLenh>LSC-2026-901</MaLenh>
+      <NgayTiepNhan>18/12/2026</NgayTiepNhan>
+      <KhoangSuaChua>Khoang 2 - Chẩn đoán điện</KhoangSuaChua>
+      <KyThuatVien>Lê Hoàng Nam</KyThuatVien>
+      <HangMuc>Bảo dưỡng định kỳ cấp 40.000 km &amp; Vệ sinh kim phun</HangMuc>
+      <TienDichVu>1200000</TienDichVu>
+      <TienVatTu>1800000</TienVatTu>
+      <ThueVAT>240000</ThueVAT>
+      <TongTien>3240000</TongTien>
+      <TrangThai>Đã xuất xưởng</TrangThai>
+    </LanBaoDuong>
+  </LichSuBaoDuong>
+</SoBaoDuongDienTu>`;
+            showToast('Đã dán mẫu XML Sổ bảo dưỡng chuẩn XSD');
+        }
+
+        function dienLoiXmlSoBaoDuongTest() {
+            document.getElementById('txtRawXmlSoBaoDuong').value = `<?xml version="1.0" encoding="utf-8"?>
+<SoBaoDuongDienTu>
+  <ThongTinXe>
+    <BienSoXe>29A</BienSoXe>
+    <ChuXe>Xe Lỗi XSD</ChuXe>
+    <SoDienThoai>0900111222</SoDienThoai>
+    <HangXe>Honda</HangXe>
+    <DongXe>Civic</DongXe>
+    <NamSanXuat>1900</NamSanXuat>
+    <SoOdo>-1500</SoOdo>
+  </ThongTinXe>
+  <LichSuBaoDuong>
+    <LanBaoDuong>
+      <MaLenh>LSC@@#$ SAI</MaLenh>
+      <HangMuc>Thay dầu</HangMuc>
+      <TienDichVu>-100000</TienDichVu>
+      <TienVatTu>0</TienVatTu>
+      <ThueVAT>0</ThueVAT>
+      <TongTien>-100000</TongTien>
+    </LanBaoDuong>
+  </LichSuBaoDuong>
+</SoBaoDuongDienTu>`;
+            showToast('Đã nạp mẫu XML Sổ bảo dưỡng cố tình vi phạm XSD', false);
+        }
+
+        function thucHienImportSoBaoDuongXml() {
+            guiXmlImportVaoSql({
+                endpoint: `${API_BASE}/xml/so-bao-duong/import-xml`,
+                textareaId: 'txtRawXmlSoBaoDuong',
+                resultBoxId: 'ketQuaXsdSoBaoDuongBox',
+                badgeId: 'badgeXsdSoBaoDuongStatus',
+                schemaName: 'SoBaoDuongSchema.xsd',
+                renderSuccessHtml: (d) => `
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 space-y-1">
+                        <div class="font-bold text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i> ${escapeXmlHtml(d.thongDiep)}
+                        </div>
+                        <div class="text-xs text-emerald-700 space-y-0.5">
+                            <div>• Xe: <strong>${escapeXmlHtml(d.bienSoXe)}</strong> (${escapeXmlHtml(d.xeHanhDong)})</div>
+                            <div>• Lần bảo dưỡng hợp lệ: <strong>${d.tongSoLanBaoDuong}</strong> (Thêm mới: <strong>${d.themMoiLenh}</strong> | Cập nhật: <strong>${d.capNhatLenh}</strong>)</div>
+                        </div>
+                    </div>`
+            });
         }
     </script>
     <script src="/assets/theme-toggle.js"></script>
