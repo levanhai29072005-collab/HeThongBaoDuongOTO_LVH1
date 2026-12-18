@@ -357,11 +357,16 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
                 ));
             }
 
+            var hoaDonDb = await _db.HoaDons
+                .Where(h => h.LenhSuaChuaId == lenh.Id)
+                .OrderByDescending(h => h.Id)
+                .FirstOrDefaultAsync();
+
             var doc = new XDocument(
                 new XDeclaration("1.0", "utf-8", "yes"),
                 new XElement("HoaDonDienTu",
                     new XElement("ThongTinChung",
-                        new XElement("MaHoaDon", $"HD-{lenh.MaLenh}"),
+                        new XElement("MaHoaDon", hoaDonDb?.MaHoaDon ?? $"HD-{lenh.MaLenh}"),
                         new XElement("MaTraCuuXML", $"AUTOCARE-XML-{lenh.Id:D6}-{DateTime.Now:yyyyMMdd}"),
                         new XElement("NgayLap", (lenh.NgayHoanThanh ?? lenh.NgayTiepNhan).ToString("dd/MM/yyyy HH:mm")),
                         new XElement("TenGara", "AutoCare Pro - Trung Tâm Bảo Dưỡng & Sửa Chữa Ô Tô Cao Cấp"),
@@ -540,7 +545,7 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
             }
             await _db.SaveChangesAsync();
 
-            var hoaDon = await _db.HoaDons.FirstOrDefaultAsync(h => h.MaHoaDon == maHoaDon || h.LenhSuaChuaId == lenh.Id);
+            var hoaDon = await _db.HoaDons.FirstOrDefaultAsync(h => h.MaHoaDon == maHoaDon);
             string trangThaiHd = hoaDon == null ? "Thêm mới" : "Cập nhật";
             var thuNgan = await _db.NhanViens.FirstOrDefaultAsync(n => n.ChucVu.Contains("Thu ngân") || n.MaNV == "NV-006")
                           ?? await _db.NhanViens.FirstOrDefaultAsync();
@@ -565,6 +570,7 @@ namespace HeThongBaoDuongOTO_LVH1.Controllers.Api
             }
             else
             {
+                hoaDon.LenhSuaChuaId = lenh.Id;
                 hoaDon.KhachHangId = khach?.Id;
                 hoaDon.NgayLap = ngayLap;
                 hoaDon.TongTienGoc = tienDv + tienVt;
