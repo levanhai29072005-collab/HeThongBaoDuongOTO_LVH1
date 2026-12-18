@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation>
+    <xs:documentation>
+      Schema định nghĩa cấu trúc XML Sổ Bảo Dưỡng Điện Tử (Module 3) của hệ thống AutoCare Pro.
+      Dùng để kiểm định tính hợp lệ trước khi đồng bộ hồ sơ Xe &amp; Lịch sử bảo dưỡng vào SQL Server.
+    </xs:documentation>
+  </xs:annotation>
+
+  <xs:simpleType name="MaLenhType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="3"/>
+      <xs:maxLength value="50"/>
+      <xs:pattern value="[A-Za-z0-9\-_]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BienSoType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="4"/>
+      <xs:maxLength value="30"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NamSanXuatType">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1980"/>
+      <xs:maxInclusive value="2100"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoTienKhongAmType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoNguyenKhongAmType">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="SoBaoDuongDienTu">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ThongTinXe">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="BienSoXe" type="BienSoType"/>
+              <xs:element name="ChuXe" type="NonEmptyString"/>
+              <xs:element name="SoDienThoai" type="xs:string"/>
+              <xs:element name="HangXe" type="NonEmptyString"/>
+              <xs:element name="DongXe" type="NonEmptyString"/>
+              <xs:element name="NamSanXuat" type="NamSanXuatType" minOccurs="0"/>
+              <xs:element name="MauSac" type="xs:string" minOccurs="0"/>
+              <xs:element name="SoKhung" type="xs:string" minOccurs="0"/>
+              <xs:element name="SoOdo" type="SoNguyenKhongAmType"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="LichSuBaoDuong">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="LanBaoDuong" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="MaLenh" type="MaLenhType"/>
+                    <xs:element name="NgayTiepNhan" type="xs:string" minOccurs="0"/>
+                    <xs:element name="KhoangSuaChua" type="xs:string" minOccurs="0"/>
+                    <xs:element name="KyThuatVien" type="xs:string" minOccurs="0"/>
+                    <xs:element name="HangMuc" type="xs:string"/>
+                    <xs:element name="TienDichVu" type="SoTienKhongAmType"/>
+                    <xs:element name="TienVatTu" type="SoTienKhongAmType"/>
+                    <xs:element name="ThueVAT" type="SoTienKhongAmType"/>
+                    <xs:element name="TongTien" type="SoTienKhongAmType"/>
+                    <xs:element name="TrangThai" type="xs:string" minOccurs="0"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="ThoiGianXuatXML" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<SoBaoDuongDienTu>
+  <ThongTinXe>
+    <BienSoXe>29A-996.68</BienSoXe>
+    <ChuXe>Phạm Quốc Bảo</ChuXe>
+    <SoDienThoai>0933557799</SoDienThoai>
+    <HangXe>Toyota</HangXe>
+    <DongXe>Camry 2.5Q</DongXe>
+    <NamSanXuat>2023</NamSanXuat>
+    <MauSac>Đen</MauSac>
+    <SoKhung>RL4CAMRY25Q2023099</SoKhung>
+    <SoOdo>40000</SoOdo>
+  </ThongTinXe>
+  <LichSuBaoDuong>
+    <LanBaoDuong>
+      <MaLenh>LSC-2026-901</MaLenh>
+      <NgayTiepNhan>18/12/2026</NgayTiepNhan>
+      <KhoangSuaChua>Khoang 2 - Chẩn đoán điện</KhoangSuaChua>
+      <KyThuatVien>Lê Hoàng Nam</KyThuatVien>
+      <HangMuc>Bảo dưỡng định kỳ cấp 40.000 km &amp; Vệ sinh kim phun</HangMuc>
+      <TienDichVu>1200000</TienDichVu>
+      <TienVatTu>1800000</TienVatTu>
+      <ThueVAT>240000</ThueVAT>
+      <TongTien>3240000</TongTien>
+      <TrangThai>Đã xuất xưởng</TrangThai>
+    </LanBaoDuong>
+  </LichSuBaoDuong>
+  <ThoiGianXuatXML>18/12/2026 08:30:00</ThoiGianXuatXML>
+</SoBaoDuongDienTu>

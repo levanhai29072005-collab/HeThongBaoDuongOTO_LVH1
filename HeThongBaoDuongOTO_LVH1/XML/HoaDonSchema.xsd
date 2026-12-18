@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation>
+    <xs:documentation>
+      Schema định nghĩa cấu trúc XML Hóa Đơn Điện Tử (Module 1) của hệ thống AutoCare Pro.
+      Dùng để kiểm định tính hợp lệ trước khi nhập ngược dữ liệu Hóa Đơn &amp; Lệnh Sửa Chữa vào SQL Server.
+    </xs:documentation>
+  </xs:annotation>
+
+  <xs:simpleType name="MaCodeType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="3"/>
+      <xs:maxLength value="50"/>
+      <xs:pattern value="[A-Za-z0-9\-_]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BienSoType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="4"/>
+      <xs:maxLength value="30"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoTienKhongAmType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoNguyenKhongAmType">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="HoaDonDienTu">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ThongTinChung">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHoaDon" type="MaCodeType"/>
+              <xs:element name="MaTraCuuXML" type="xs:string" minOccurs="0"/>
+              <xs:element name="NgayLap" type="xs:string" minOccurs="0"/>
+              <xs:element name="TenGara" type="xs:string" minOccurs="0"/>
+              <xs:element name="DiaChiGara" type="xs:string" minOccurs="0"/>
+              <xs:element name="Hotline" type="xs:string" minOccurs="0"/>
+              <xs:element name="MaSoThue" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="KhachHang">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="HoTen" type="NonEmptyString"/>
+              <xs:element name="SoDienThoai" type="NonEmptyString"/>
+              <xs:element name="DiaChi" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="Xe">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="BienSoXe" type="BienSoType"/>
+              <xs:element name="HangXeDongXe" type="NonEmptyString"/>
+              <xs:element name="SoKhung" type="xs:string" minOccurs="0"/>
+              <xs:element name="SoOdo" type="SoNguyenKhongAmType" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="LenhSuaChua">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaLenh" type="MaCodeType"/>
+              <xs:element name="KhoangSuaChua" type="xs:string" minOccurs="0"/>
+              <xs:element name="KyThuatVien" type="xs:string" minOccurs="0"/>
+              <xs:element name="NgayTiepNhan" type="xs:string" minOccurs="0"/>
+              <xs:element name="TienDichVu" type="SoTienKhongAmType"/>
+              <xs:element name="TienVatTu" type="SoTienKhongAmType"/>
+              <xs:element name="ThueVAT" type="SoTienKhongAmType"/>
+              <xs:element name="TongTien" type="SoTienKhongAmType"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="ChiTietDichVu">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Muc" maxOccurs="unbounded" minOccurs="1">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="STT" type="SoNguyenKhongAmType" minOccurs="0"/>
+                    <xs:element name="TenMuc" type="NonEmptyString"/>
+                    <xs:element name="LoaiMuc" type="xs:string" minOccurs="0"/>
+                    <xs:element name="SoLuong" type="SoNguyenKhongAmType" minOccurs="0"/>
+                    <xs:element name="DonGia" type="SoTienKhongAmType" minOccurs="0"/>
+                    <xs:element name="ThanhTien" type="SoTienKhongAmType" minOccurs="0"/>
+                    <xs:element name="GhiChu" type="xs:string" minOccurs="0"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

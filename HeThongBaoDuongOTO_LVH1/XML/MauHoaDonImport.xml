@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<HoaDonDienTu>
+  <ThongTinChung>
+    <MaHoaDon>HD-LSC-2026-888</MaHoaDon>
+    <MaTraCuuXML>AUTOCARE-XML-IMPORT-20261218</MaTraCuuXML>
+    <NgayLap>18/12/2026 08:30</NgayLap>
+    <TenGara>AutoCare Pro - Trung Tâm Bảo Dưỡng &amp; Sửa Chữa Ô Tô Cao Cấp</TenGara>
+    <DiaChiGara>Số 168 Đường Phạm Văn Đồng, Cầu Giấy, Hà Nội</DiaChiGara>
+    <Hotline>1900 888 999 - 0988 123 456</Hotline>
+    <MaSoThue>0109988776</MaSoThue>
+  </ThongTinChung>
+  <KhachHang>
+    <HoTen>Nguyễn Minh Khôi</HoTen>
+    <SoDienThoai>0966889900</SoDienThoai>
+    <DiaChi>Nam Từ Liêm, Hà Nội</DiaChi>
+  </KhachHang>
+  <Xe>
+    <BienSoXe>30K-668.89</BienSoXe>
+    <HangXeDongXe>Mazda CX-5 Premium</HangXeDongXe>
+    <SoKhung>RN3CX5PREM20250088</SoKhung>
+    <SoOdo>32000</SoOdo>
+  </Xe>
+  <LenhSuaChua>
+    <MaLenh>LSC-2026-888</MaLenh>
+    <KhoangSuaChua>Khoang 1 - Cầu nâng 4 trụ</KhoangSuaChua>
+    <KyThuatVien>Trần Văn Bình</KyThuatVien>
+    <NgayTiepNhan>18/12/2026</NgayTiepNhan>
+    <TienDichVu>850000</TienDichVu>
+    <TienVatTu>1350000</TienVatTu>
+    <ThueVAT>176000</ThueVAT>
+    <TongTien>2376000</TongTien>
+  </LenhSuaChua>
+  <ChiTietDichVu>
+    <Muc>
+      <STT>1</STT>
+      <TenMuc>Thay dầu nhớt tổng hợp toàn phần 5W-30</TenMuc>
+      <LoaiMuc>Vật tư / Phụ tùng</LoaiMuc>
+      <SoLuong>1</SoLuong>
+      <DonGia>1350000</DonGia>
+      <ThanhTien>1350000</ThanhTien>
+      <GhiChu>Nhập đồng bộ từ Hóa đơn XML</GhiChu>
+    </Muc>
+    <Muc>
+      <STT>2</STT>
+      <TenMuc>Bảo dưỡng phanh 4 bánh &amp; cân bằng động</TenMuc>
+      <LoaiMuc>Công lao động</LoaiMuc>
+      <SoLuong>1</SoLuong>
+      <DonGia>850000</DonGia>
+      <ThanhTien>850000</ThanhTien>
+      <GhiChu>Thực hiện theo quy chuẩn AutoCare Pro</GhiChu>
+    </Muc>
+  </ChiTietDichVu>
+</HoaDonDienTu>
